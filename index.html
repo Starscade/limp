@@ -18,11 +18,10 @@
 		<style>
 			:root {
 				--bg: #222;
-				--surface: var(--bg);
-				--primary: AntiqueWhite;
-				--text: var(--primary);
 				--border: #ffffff11;
-				--radius: 8px;
+				--fg: AntiqueWhite;
+				--radius: 3px;
+				--surface: var(--bg);
 			}
 
 			* {
@@ -33,7 +32,7 @@
 			body {
 				margin: 0;
 				background: var(--bg);
-				color: var(--text);
+				color: var(--fg);
 				font-family:
 					system-ui,
 					-apple-system,
@@ -96,7 +95,7 @@
 				padding: 0.6rem;
 				text-align: center;
 				background: var(--border);
-				color: var(--text);
+				color: var(--fg);
 				border-radius: var(--radius);
 				font-size: 0.85rem;
 				cursor: pointer;
@@ -104,7 +103,7 @@
 			}
 
 			.tab.active {
-				background: var(--primary);
+				background: var(--fg);
 				color: var(--bg);
 				font-weight: bold;
 			}
@@ -128,13 +127,13 @@
 				display: flex;
 				justify-content: space-between;
 				opacity: 0.8;
-				color: var(--text);
+				color: var(--fg);
 			}
 
 			input[type='range'] {
-				accent-color: var(--primary);
+				accent-color: var(--fg);
 				appearance: none;
-				background: var(--primary);
+				background: var(--fg);
 				cursor: pointer;
 				height: 1px;
 			}
@@ -153,7 +152,7 @@
 				width: 100%;
 				padding: 0.6rem;
 				background: var(--border);
-				color: var(--text);
+				color: var(--fg);
 				border: 1px solid var(--border);
 				border-radius: var(--radius);
 				outline: none;
@@ -169,7 +168,7 @@
 			.file-label {
 				padding: 0.7rem;
 				background: var(--border);
-				color: var(--text);
+				color: var(--fg);
 				border: 1px solid var(--border);
 				border-radius: var(--radius);
 				cursor: pointer;
@@ -182,10 +181,10 @@
 			}
 
 			.btn-cta {
-				background: var(--primary);
+				background: var(--fg);
 				color: var(--bg);
 				font-weight: bold;
-				border-color: var(--primary);
+				border-color: var(--fg);
 			}
 
 			#file-input {
