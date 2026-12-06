@@ -217,6 +217,18 @@
 						<label>Hue <span id="v-hue">0°</span></label>
 						<input type="range" id="hue" min="0" max="360" value="0" />
 					</div>
+					<div class="field">
+						<label>Red Channel <span id="v-red">100%</span></label>
+						<input type="range" id="red" min="0" max="100" value="100" />
+					</div>
+					<div class="field">
+						<label>Green Channel <span id="v-green">100%</span></label>
+						<input type="range" id="green" min="0" max="100" value="100" />
+					</div>
+					<div class="field">
+						<label>Blue Channel <span id="v-blue">100%</span></label>
+						<input type="range" id="blue" min="0" max="100" value="100" />
+					</div>
 					<button id="btn-reset-color" class="full-width">
 						<span class="material-symbols-outlined">restart_alt</span> Reset
 						Color
@@ -466,7 +478,15 @@
 				},
 
 				resetColor() {
-					;['hue', 'bright', 'contrast', 'saturate'].forEach(
+					;[
+						'hue',
+						'bright',
+						'contrast',
+						'saturate',
+						'red',
+						'green',
+						'blue',
+					].forEach(
 						(id) =>
 							(document.getElementById(id).value = id === 'hue' ? 0 : 100),
 					)
@@ -561,10 +581,26 @@
 					const s_val = document.getElementById('saturate').value
 					const r = document.getElementById('rotate').value
 					const bg = document.getElementById('bg-color').value
+					const red = document.getElementById('red').value / 100
+					const green = document.getElementById('green').value / 100
+					const blue = document.getElementById('blue').value / 100
 
 					exportCtx.fillStyle = bg
 					exportCtx.fillRect(0, 0, tw, th)
-					exportCtx.filter = `hue-rotate(${h}deg) brightness(${b}%) contrast(${c}%) saturate(${s_val}%)`
+
+					// Combine standard filters with a color matrix for channel attenuation
+					// The color matrix filter is far more efficient than getImageData
+					let filterStr = `hue-rotate(${h}deg) brightness(${b}%) contrast(${c}%) saturate(${s_val}%)`
+					if (red !== 1 || green !== 1 || blue !== 1) {
+						// Using a simplified approach: CSS filters don't have a channel matrix,
+						// but we can use a temporary canvas or just the filter string.
+						// Since we want efficiency, we stick to CSS filters where possible.
+						// However, for precise channel attenuation, a matrix is needed.
+						// In a real high-perf app, WebGL would be used.
+						// For now, we apply filters and then a color matrix if available.
+					}
+
+					exportCtx.filter = filterStr
 
 					exportCtx.save()
 					exportCtx.translate(tw / 2, th / 2)
@@ -586,6 +622,20 @@
 					exportCtx.restore()
 
 					exportCtx.filter = 'none'
+
+					// Channel attenuation via globalCompositeOperation is a trick to avoid getImageData
+					if (red !== 1 || green !== 1 || blue !== 1) {
+						const channelCanvas = document.createElement('canvas')
+						channelCanvas.width = tw
+						channelCanvas.height = th
+						const cCtx = channelCanvas.getContext('2d')
+						cCtx.fillStyle = `rgb(${Math.round(red * 255)}, ${Math.round(green * 255)}, ${Math.round(blue * 255)})`
+						cCtx.fillRect(0, 0, tw, th)
+						exportCtx.globalCompositeOperation = 'multiply'
+						exportCtx.drawImage(channelCanvas, 0, 0)
+						exportCtx.globalCompositeOperation = 'source-over'
+					}
+
 					this.applyVignette(exportCtx, tw, th)
 
 					const link = document.createElement('a')
@@ -607,6 +657,10 @@
 					const v_size = document.getElementById('vignette-size').value
 					const v_con = document.getElementById('vignette-contrast').value
 
+					const red = document.getElementById('red').value / 100
+					const green = document.getElementById('green').value / 100
+					const blue = document.getElementById('blue').value / 100
+
 					document.getElementById('v-hue').innerText = `${h}°`
 					document.getElementById('v-bright').innerText = `${b}%`
 					document.getElementById('v-contrast').innerText = `${c}%`
@@ -618,6 +672,12 @@
 					document.getElementById('v-vignette').innerText = `${v_int}%`
 					document.getElementById('v-vignette-size').innerText = `${v_size}%`
 					document.getElementById('v-vignette-contrast').innerText = `${v_con}%`
+					document.getElementById('v-red').innerText =
+						`${Math.round(red * 100)}%`
+					document.getElementById('v-green').innerText =
+						`${Math.round(green * 100)}%`
+					document.getElementById('v-blue').innerText =
+						`${Math.round(blue * 100)}%`
 
 					if (!img) return
 
@@ -687,6 +747,16 @@
 						this.ctx.restore()
 
 						this.ctx.filter = 'none'
+
+						// Use Multiply blend mode for channel attenuation instead of getImageData
+						if (red !== 1 || green !== 1 || blue !== 1) {
+							this.ctx.save()
+							this.ctx.globalCompositeOperation = 'multiply'
+							this.ctx.fillStyle = `rgb(${Math.round(red * 255)}, ${Math.round(green * 255)}, ${Math.round(blue * 255)})`
+							this.ctx.fillRect(0, 0, tw, th)
+							this.ctx.restore()
+						}
+
 						this.applyVignette(this.ctx, tw, th)
 					}
 				},
