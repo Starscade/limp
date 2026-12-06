@@ -181,6 +181,10 @@
 			#file-input {
 				display: none;
 			}
+
+			.full-width {
+				width: 100%;
+			}
 		</style>
 	</head>
 	<body>
@@ -209,7 +213,7 @@
 						<label>Saturation <span id="v-saturate">100%</span></label>
 						<input type="range" id="saturate" min="0" max="200" value="100" />
 					</div>
-					<button onclick="app.resetColor()" style="width: 100%">
+					<button id="btn-reset-color" class="full-width">
 						<span class="material-symbols-outlined">restart_alt</span> Reset
 						Color
 					</button>
@@ -240,7 +244,7 @@
 							value="1"
 						/>
 					</div>
-					<button onclick="app.resetShape()" style="width: 100%">
+					<button id="btn-reset-shape" class="full-width">
 						<span class="material-symbols-outlined">restart_alt</span> Reset
 						Shape
 					</button>
@@ -273,7 +277,7 @@
 							value="0"
 						/>
 					</div>
-					<button onclick="app.resetFilters()" style="width: 100%">
+					<button id="btn-reset-filters" class="full-width">
 						<span class="material-symbols-outlined">restart_alt</span> Reset
 						Filters
 					</button>
@@ -298,14 +302,14 @@
 							Import
 						</label>
 						<input type="file" id="file-input" accept="image/*" />
-						<button onclick="app.exportImg()">
+						<button id="btn-export">
 							<span class="material-symbols-outlined">save</span> Export
 						</button>
 						<button id="compare-btn">
 							<span class="material-symbols-outlined">visibility</span>
 							Compare
 						</button>
-						<button onclick="app.reset()">
+						<button id="btn-reset-all">
 							<span class="material-symbols-outlined">restart_alt</span> Reset
 							All
 						</button>
@@ -389,6 +393,16 @@
 							this.render()
 						}
 					})
+
+					// Action buttons
+					document.getElementById('btn-reset-color').onclick = () =>
+						this.resetColor()
+					document.getElementById('btn-reset-shape').onclick = () =>
+						this.resetShape()
+					document.getElementById('btn-reset-filters').onclick = () =>
+						this.resetFilters()
+					document.getElementById('btn-reset-all').onclick = () => this.reset()
+					document.getElementById('btn-export').onclick = () => this.exportImg()
 
 					// Compare toggle
 					document.getElementById('compare-btn').onmousedown = () => {
@@ -494,7 +508,6 @@
 					const outerRadius =
 						Math.sqrt(centerX * centerX + centerY * centerY) * sizePercent
 
-					// Calculate inner radius based on contrast (0% = center, 100% = outerRadius)
 					const innerRadius = outerRadius * contrast
 
 					const gradient = ctx.createRadialGradient(
@@ -566,7 +579,6 @@
 					)
 					exportCtx.restore()
 
-					// Filter is applied after transformations (on top of the rendered image)
 					exportCtx.filter = 'none'
 					this.applyVignette(exportCtx, tw, th)
 
@@ -626,7 +638,6 @@
 					this.ctx.clearRect(0, 0, tw, th)
 
 					if (this.state.comparing) {
-						// Original View
 						this.ctx.fillStyle = 'black'
 						this.ctx.fillRect(0, 0, tw, th)
 						this.ctx.filter = 'none'
@@ -644,7 +655,6 @@
 						)
 						this.ctx.restore()
 					} else {
-						// Edited View
 						this.ctx.fillStyle = bg
 						this.ctx.fillRect(0, 0, tw, th)
 						this.ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s_val}%)`
@@ -668,7 +678,6 @@
 						)
 						this.ctx.restore()
 
-						// Apply vignette as an overlay on the final crop
 						this.ctx.filter = 'none'
 						this.applyVignette(this.ctx, tw, th)
 					}
@@ -677,7 +686,6 @@
 
 			app.init()
 
-			// Register Service Worker for offline compatibility
 			if ('serviceWorker' in navigator) {
 				window.addEventListener('load', () => {
 					navigator.serviceWorker
