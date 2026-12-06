@@ -260,13 +260,25 @@
 						<input type="range" id="vignette" min="0" max="100" value="0" />
 					</div>
 					<div class="field">
-						<label>Vignette Size <span id="v-vignette-size">50%</span></label>
+						<label>Vignette Radius <span id="v-vignette-size">50%</span></label>
 						<input
 							type="range"
 							id="vignette-size"
 							min="10"
 							max="150"
 							value="50"
+						/>
+					</div>
+					<div class="field">
+						<label
+							>Vignette Penumbra <span id="v-vignette-contrast">0%</span></label
+						>
+						<input
+							type="range"
+							id="vignette-contrast"
+							min="0"
+							max="100"
+							value="0"
 						/>
 					</div>
 					<button onclick="app.resetFilters()" style="width: 100%">
@@ -436,6 +448,7 @@
 				resetFilters() {
 					document.getElementById('vignette').value = 0
 					document.getElementById('vignette-size').value = 50
+					document.getElementById('vignette-contrast').value = 0
 					this.render()
 				},
 
@@ -452,20 +465,25 @@
 					const intensity = document.getElementById('vignette').value / 100
 					const sizePercent =
 						document.getElementById('vignette-size').value / 100
+					const contrast =
+						document.getElementById('vignette-contrast').value / 100
 					if (intensity === 0) return
 
 					const centerX = w / 2
 					const centerY = h / 2
-					const radius =
+					const outerRadius =
 						Math.sqrt(centerX * centerX + centerY * centerY) * sizePercent
+
+					// Calculate inner radius based on contrast (0% = center, 100% = outerRadius)
+					const innerRadius = outerRadius * contrast
 
 					const gradient = ctx.createRadialGradient(
 						centerX,
 						centerY,
-						0,
+						innerRadius,
 						centerX,
 						centerY,
-						radius,
+						outerRadius,
 					)
 					gradient.addColorStop(0, 'rgba(0,0,0,0)')
 					gradient.addColorStop(1, `rgba(0,0,0,${intensity})`)
@@ -548,6 +566,7 @@
 					const bg = document.getElementById('bg-color').value
 					const v_int = document.getElementById('vignette').value
 					const v_size = document.getElementById('vignette-size').value
+					const v_con = document.getElementById('vignette-contrast').value
 
 					document.getElementById('v-bright').innerText = `${b}%`
 					document.getElementById('v-contrast').innerText = `${c}%`
@@ -558,6 +577,7 @@
 						`${document.getElementById('quality').value}%`
 					document.getElementById('v-vignette').innerText = `${v_int}%`
 					document.getElementById('v-vignette-size').innerText = `${v_size}%`
+					document.getElementById('v-vignette-contrast').innerText = `${v_con}%`
 
 					if (!img) return
 
