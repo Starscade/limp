@@ -380,10 +380,21 @@
 						}
 					})
 
-					// File input
-					document.getElementById('file-input').onchange = (e) => {
+					// File input with confirmation
+					const fileInput = document.getElementById('file-input')
+					fileInput.onchange = (e) => {
 						const file = e.target.files[0]
 						if (!file) return
+
+						if (
+							this.state.img &&
+							!confirm(
+								'Importing a new image will replace the current one. Continue?',
+							)
+						) {
+							fileInput.value = ''
+							return
+						}
 
 						this.state.fileName =
 							file.name.substring(0, file.name.lastIndexOf('.')) || 'image'
@@ -417,7 +428,15 @@
 						this.resetShape()
 					document.getElementById('btn-reset-filters').onclick = () =>
 						this.resetFilters()
-					document.getElementById('btn-reset-all').onclick = () => this.reset()
+
+					document.getElementById('btn-reset-all').onclick = () => {
+						if (
+							confirm('Are you sure you want to reset all settings to default?')
+						) {
+							this.reset()
+						}
+					}
+
 					document.getElementById('btn-export').onclick = () => this.exportImg()
 
 					// Compare toggle
