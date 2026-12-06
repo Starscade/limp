@@ -147,7 +147,6 @@
 				gap: 0.6rem;
 			}
 
-			/* Consolidated Button Styles */
 			button,
 			.tab,
 			.file-label {
@@ -623,6 +622,16 @@
 			}
 
 			app.init()
+
+			// Register Service Worker for offline compatibility
+			if ('serviceWorker' in navigator) {
+				window.addEventListener('load', () => {
+					navigator.serviceWorker
+						.register('/work.js')
+						.then((reg) => console.log('SW registered'))
+						.catch((err) => console.log('SW registration failed', err))
+				})
+			}
 		</script>
 	</body>
 </html>
