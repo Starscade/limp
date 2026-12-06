@@ -217,6 +217,10 @@
 						<label>Saturation <span id="v-saturate">100%</span></label>
 						<input type="range" id="saturate" min="0" max="200" value="100" />
 					</div>
+					<button onclick="app.resetColor()" style="width: 100%">
+						<span class="material-symbols-outlined">restart_alt</span> Reset
+						Color
+					</button>
 				</section>
 
 				<section id="p-shape" class="panel">
@@ -244,6 +248,10 @@
 							value="1"
 						/>
 					</div>
+					<button onclick="app.resetShape()" style="width: 100%">
+						<span class="material-symbols-outlined">restart_alt</span> Reset
+						Shape
+					</button>
 				</section>
 
 				<section id="p-file" class="panel active">
@@ -385,17 +393,27 @@
 					window.onresize = () => this.render()
 				},
 
-				reset() {
-					this.state.scale = 1
-					this.state.x = 0
-					this.state.y = 0
+				resetColor() {
 					;['bright', 'contrast', 'saturate'].forEach(
 						(id) => (document.getElementById(id).value = 100),
 					)
 					document.getElementById('bg-color').value = '#000000'
+					this.render()
+				},
+
+				resetShape() {
+					this.state.scale = 1
+					this.state.x = 0
+					this.state.y = 0
 					document.getElementById('rotate').value = 0
 					document.getElementById('zoom-slider').value = 1
 					document.getElementById('ratio').value = 'original'
+					this.render()
+				},
+
+				reset() {
+					this.resetColor()
+					this.resetShape()
 					document.getElementById('quality').value = 90
 					document.getElementById('res-scale').value = 'original'
 					this.render()
