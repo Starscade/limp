@@ -284,7 +284,7 @@
 						<label>Export Resolution</label>
 						<select id="res-scale">
 							<option value="original">Original</option>
-							<option value="1920" selected>Default</option>
+							<option value="1920">Medium</option>
 							<option value="512">Low</option>
 						</select>
 					</div>
@@ -449,7 +449,7 @@
 					this.resetShape()
 					this.resetFilters()
 					document.getElementById('quality').value = 90
-					document.getElementById('res-scale').value = '1920'
+					document.getElementById('res-scale').value = 'original'
 					this.render()
 				},
 
