@@ -289,8 +289,8 @@
 							type="range"
 							id="vignette-contrast"
 							min="0"
-							max="100"
-							value="0"
+							max="99"
+							value="33"
 						/>
 					</div>
 					<button id="btn-reset-filters" class="full-width">
@@ -507,7 +507,7 @@
 				resetFilters() {
 					document.getElementById('vignette').value = 0
 					document.getElementById('vignette-size').value = 50
-					document.getElementById('vignette-contrast').value = 0
+					document.getElementById('vignette-contrast').value = 'unset'
 					this.render()
 				},
 
