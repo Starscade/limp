@@ -298,11 +298,14 @@
 							Import
 						</label>
 						<input type="file" id="file-input" accept="image/*" />
-
 						<button onclick="app.exportImg()">
 							<span class="material-symbols-outlined">save</span> Export
 						</button>
-						<button onclick="app.reset()" style="grid-column: span 2">
+						<button id="compare-btn">
+							<span class="material-symbols-outlined">visibility</span>
+							Compare
+						</button>
+						<button onclick="app.reset()">
 							<span class="material-symbols-outlined">restart_alt</span> Reset
 							All
 						</button>
@@ -336,6 +339,7 @@
 					sy: 0,
 					img: null,
 					fileName: 'image',
+					comparing: false,
 				},
 
 				init() {
@@ -386,6 +390,25 @@
 						}
 					})
 
+					// Compare toggle
+					document.getElementById('compare-btn').onmousedown = () => {
+						this.state.comparing = true
+						this.render()
+					}
+					document.getElementById('compare-btn').onmouseup = () => {
+						this.state.comparing = false
+						this.render()
+					}
+					document.getElementById('compare-btn').ontouchstart = (e) => {
+						e.preventDefault()
+						this.state.comparing = true
+						this.render()
+					}
+					document.getElementById('compare-btn').ontouchend = () => {
+						this.state.comparing = false
+						this.render()
+					}
+
 					// Mouse/Touch interaction
 					const start = (x, y) => {
 						if (!this.state.img) return
@@ -408,11 +431,16 @@
 						this.render()
 					}
 
-					this.viewport.onmousedown = (e) => start(e.clientX, e.clientY)
+					this.viewport.onmousedown = (e) => {
+						if (e.target.closest('#compare-btn')) return
+						start(e.clientX, e.clientY)
+					}
 					window.onmousemove = (e) => move(e.clientX, e.clientY)
 					window.onmouseup = () => (this.state.drag = false)
-					this.viewport.ontouchstart = (e) =>
+					this.viewport.ontouchstart = (e) => {
+						if (e.target.closest('#compare-btn')) return
 						start(e.touches[0].clientX, e.touches[0].clientY)
+					}
 					this.viewport.ontouchmove = (e) =>
 						move(e.touches[0].clientX, e.touches[0].clientY)
 					this.viewport.ontouchend = () => (this.state.drag = false)
@@ -596,28 +624,54 @@
 					this.container.style.height = `${th * s}px`
 
 					this.ctx.clearRect(0, 0, tw, th)
-					this.ctx.fillStyle = bg
-					this.ctx.fillRect(0, 0, tw, th)
-					this.ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s_val}%)`
 
-					this.ctx.save()
-					this.ctx.translate(tw / 2, th / 2)
-					this.ctx.rotate((r * Math.PI) / 180)
+					if (this.state.comparing) {
+						// Original View
+						this.ctx.fillStyle = 'black'
+						this.ctx.fillRect(0, 0, tw, th)
+						this.ctx.filter = 'none'
+						this.ctx.save()
+						this.ctx.translate(tw / 2, th / 2)
+						const scale = Math.min(
+							tw / img.naturalWidth,
+							th / img.naturalHeight,
+						)
+						this.ctx.scale(scale, scale)
+						this.ctx.drawImage(
+							img,
+							-img.naturalWidth / 2,
+							-img.naturalHeight / 2,
+						)
+						this.ctx.restore()
+					} else {
+						// Edited View
+						this.ctx.fillStyle = bg
+						this.ctx.fillRect(0, 0, tw, th)
+						this.ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s_val}%)`
 
-					const containScale = Math.min(
-						tw / img.naturalWidth,
-						th / img.naturalHeight,
-					)
-					const actualScale = this.state.scale * containScale
+						this.ctx.save()
+						this.ctx.translate(tw / 2, th / 2)
+						this.ctx.rotate((r * Math.PI) / 180)
 
-					this.ctx.scale(actualScale, actualScale)
-					this.ctx.translate(this.state.x, this.state.y)
-					this.ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2)
-					this.ctx.restore()
+						const containScale = Math.min(
+							tw / img.naturalWidth,
+							th / img.naturalHeight,
+						)
+						const actualScale = this.state.scale * containScale
 
-					// Apply vignette as an overlay on the final crop
-					this.ctx.filter = 'none'
-					this.applyVignette(this.ctx, tw, th)
+						this.ctx.scale(actualScale, actualScale)
+						this.ctx.translate(this.state.x, this.state.y)
+						this.ctx.drawImage(
+							img,
+							-img.naturalWidth / 2,
+							-img.naturalHeight / 2,
+						)
+						this.ctx.restore()
+
+						// Apply vignette as an overlay on the final crop
+						this.ctx.filter = 'none'
+						this.applyVignette(this.ctx, tw, th)
+					}
 				},
 			}
 
