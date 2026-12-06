@@ -91,23 +91,6 @@
 				gap: 0.5rem;
 			}
 
-			.tab {
-				padding: 0.6rem;
-				text-align: center;
-				background: var(--border);
-				color: var(--fg);
-				border-radius: var(--radius);
-				font-size: 0.85rem;
-				cursor: pointer;
-				user-select: none;
-			}
-
-			.tab.active {
-				background: var(--fg);
-				color: var(--bg);
-				font-weight: bold;
-			}
-
 			.panel {
 				display: none;
 			}
@@ -164,9 +147,11 @@
 				gap: 0.6rem;
 			}
 
+			/* Consolidated Button Styles */
 			button,
+			.tab,
 			.file-label {
-				padding: 0.7rem;
+				padding: 0.6rem;
 				background: var(--border);
 				color: var(--fg);
 				border: 1px solid var(--border);
@@ -176,10 +161,17 @@
 				align-items: center;
 				justify-content: center;
 				gap: 0.5rem;
-				font-size: 0.9rem;
+				font-size: 0.85rem;
 				font-family: inherit;
+				user-select: none;
 			}
 
+			button:active,
+			.tab:active {
+				opacity: 0.8;
+			}
+
+			.tab.active,
 			.btn-cta {
 				background: var(--fg);
 				color: var(--bg);
