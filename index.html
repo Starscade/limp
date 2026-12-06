@@ -88,7 +88,7 @@
 
 			.tabs {
 				display: grid;
-				grid-template-columns: repeat(3, 1fr);
+				grid-template-columns: repeat(4, 1fr);
 				gap: 0.5rem;
 			}
 
@@ -254,6 +254,27 @@
 					</button>
 				</section>
 
+				<section id="p-filter" class="panel">
+					<div class="field">
+						<label>Vignette Intensity <span id="v-vignette">0%</span></label>
+						<input type="range" id="vignette" min="0" max="100" value="0" />
+					</div>
+					<div class="field">
+						<label>Vignette Size <span id="v-vignette-size">50%</span></label>
+						<input
+							type="range"
+							id="vignette-size"
+							min="10"
+							max="150"
+							value="50"
+						/>
+					</div>
+					<button onclick="app.resetFilters()" style="width: 100%">
+						<span class="material-symbols-outlined">restart_alt</span> Reset
+						Filters
+					</button>
+				</section>
+
 				<section id="p-file" class="panel active">
 					<div class="field">
 						<label>Export Resolution</label>
@@ -289,6 +310,7 @@
 				<nav class="tabs">
 					<div class="tab" data-target="color">Color</div>
 					<div class="tab" data-target="shape">Shape</div>
+					<div class="tab" data-target="filter">Filter</div>
 					<div class="tab active" data-target="file">File</div>
 				</nav>
 			</div>
@@ -411,12 +433,45 @@
 					this.render()
 				},
 
+				resetFilters() {
+					document.getElementById('vignette').value = 0
+					document.getElementById('vignette-size').value = 50
+					this.render()
+				},
+
 				reset() {
 					this.resetColor()
 					this.resetShape()
+					this.resetFilters()
 					document.getElementById('quality').value = 90
-					document.getElementById('res-scale').value = 'original'
+					document.getElementById('res-scale').value = '1920'
 					this.render()
+				},
+
+				applyVignette(ctx, w, h) {
+					const intensity = document.getElementById('vignette').value / 100
+					const sizePercent =
+						document.getElementById('vignette-size').value / 100
+					if (intensity === 0) return
+
+					const centerX = w / 2
+					const centerY = h / 2
+					const radius =
+						Math.sqrt(centerX * centerX + centerY * centerY) * sizePercent
+
+					const gradient = ctx.createRadialGradient(
+						centerX,
+						centerY,
+						0,
+						centerX,
+						centerY,
+						radius,
+					)
+					gradient.addColorStop(0, 'rgba(0,0,0,0)')
+					gradient.addColorStop(1, `rgba(0,0,0,${intensity})`)
+
+					ctx.fillStyle = gradient
+					ctx.fillRect(0, 0, w, h)
 				},
 
 				exportImg() {
@@ -426,7 +481,6 @@
 					const quality =
 						parseFloat(document.getElementById('quality').value) / 100
 
-					// Create temporary canvas for scaled export
 					const exportCanvas = document.createElement('canvas')
 					const exportCtx = exportCanvas.getContext('2d')
 
@@ -445,7 +499,6 @@
 					exportCanvas.width = tw
 					exportCanvas.height = th
 
-					// Apply the same filters and transforms to the export canvas
 					const b = document.getElementById('bright').value
 					const c = document.getElementById('contrast').value
 					const s_val = document.getElementById('saturate').value
@@ -475,6 +528,10 @@
 					)
 					exportCtx.restore()
 
+					// Filter is applied after transformations (on top of the rendered image)
+					exportCtx.filter = 'none'
+					this.applyVignette(exportCtx, tw, th)
+
 					const link = document.createElement('a')
 					link.download = `${this.state.fileName}_edit.jpg`
 					link.href = exportCanvas.toDataURL('image/jpeg', quality)
@@ -484,21 +541,23 @@
 				render() {
 					const { img } = this.state
 
-					// Always update value labels regardless of image presence
 					const b = document.getElementById('bright').value
 					const c = document.getElementById('contrast').value
 					const s_val = document.getElementById('saturate').value
 					const r = document.getElementById('rotate').value
 					const bg = document.getElementById('bg-color').value
+					const v_int = document.getElementById('vignette').value
+					const v_size = document.getElementById('vignette-size').value
 
 					document.getElementById('v-bright').innerText = `${b}%`
 					document.getElementById('v-contrast').innerText = `${c}%`
 					document.getElementById('v-saturate').innerText = `${s_val}%`
 					document.getElementById('v-rotate').innerText = `${r}°`
 					document.getElementById('v-zoom').innerText = `${this.state.scale}x`
-
 					document.getElementById('v-qual').innerText =
 						`${document.getElementById('quality').value}%`
+					document.getElementById('v-vignette').innerText = `${v_int}%`
+					document.getElementById('v-vignette-size').innerText = `${v_size}%`
 
 					if (!img) return
 
@@ -543,6 +602,10 @@
 					this.ctx.translate(this.state.x, this.state.y)
 					this.ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2)
 					this.ctx.restore()
+
+					// Apply vignette as an overlay on the final crop
+					this.ctx.filter = 'none'
+					this.applyVignette(this.ctx, tw, th)
 				},
 			}
 
