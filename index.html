@@ -569,6 +569,25 @@
 						document.getElementById('vignette-contrast').value / 100
 					if (intensity === 0) return
 
+					const bg = document.getElementById('bg-color').value
+
+					// Convert hex to rgba
+					let r = 0,
+						g = 0,
+						b = 0
+					if (bg.startsWith('#')) {
+						const hex = bg.replace('#', '')
+						if (hex.length === 3) {
+							r = parseInt(hex[0] + hex[0], 16)
+							g = parseInt(hex[1] + hex[1], 16)
+							b = parseInt(hex[2] + hex[2], 16)
+						} else {
+							r = parseInt(hex.substring(0, 2), 16)
+							g = parseInt(hex.substring(2, 4), 16)
+							b = parseInt(hex.substring(4, 6), 16)
+						}
+					}
+
 					const centerX = w / 2
 					const centerY = h / 2
 					const outerRadius =
@@ -584,8 +603,8 @@
 						centerY,
 						outerRadius,
 					)
-					gradient.addColorStop(0, 'rgba(0,0,0,0)')
-					gradient.addColorStop(1, `rgba(0,0,0,${intensity})`)
+					gradient.addColorStop(0, `rgba(${r},${g},${b},0)`)
+					gradient.addColorStop(1, `rgba(${r},${g},${b},${intensity})`)
 
 					ctx.fillStyle = gradient
 					ctx.fillRect(0, 0, w, h)
