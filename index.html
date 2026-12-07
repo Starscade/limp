@@ -91,7 +91,12 @@
 			input[type='range'] {
 				accent-color: var(--fg);
 				appearance: none;
-				background: var(--fg);
+				background: linear-gradient(
+					to right,
+					transparent,
+					var(--fg),
+					transparent
+				);
 				cursor: pointer;
 				height: 2px;
 			}
@@ -170,6 +175,14 @@
 				display: block;
 			}
 
+			.range-right {
+				background: linear-gradient(
+					to right,
+					transparent,
+					var(--fg)
+				) !important;
+			}
+
 			.viewport {
 				position: relative;
 				overflow: hidden;
@@ -221,16 +234,37 @@
 						<input type="range" id="hue" min="-180" max="180" value="0" />
 					</div>
 					<div class="field">
-						<label>Red Channel <span id="v-red">100%</span></label>
-						<input type="range" id="red" min="0" max="100" value="100" />
+						<label>Red <span id="v-red">100%</span></label>
+						<input
+							class="range-right"
+							type="range"
+							id="red"
+							min="0"
+							max="100"
+							value="100"
+						/>
 					</div>
 					<div class="field">
-						<label>Green Channel <span id="v-green">100%</span></label>
-						<input type="range" id="green" min="0" max="100" value="100" />
+						<label>Green <span id="v-green">100%</span></label>
+						<input
+							class="range-right"
+							type="range"
+							id="green"
+							min="0"
+							max="100"
+							value="100"
+						/>
 					</div>
 					<div class="field">
-						<label>Blue Channel <span id="v-blue">100%</span></label>
-						<input type="range" id="blue" min="0" max="100" value="100" />
+						<label>Blue <span id="v-blue">100%</span></label>
+						<input
+							class="range-right"
+							type="range"
+							id="blue"
+							min="0"
+							max="100"
+							value="100"
+						/>
 					</div>
 					<button id="btn-reset-color" class="full-width">
 						<span class="material-symbols-rounded">restart_alt</span> Reset
@@ -254,6 +288,7 @@
 					<div class="field">
 						<label>Zoom <span id="v-zoom">1x</span></label>
 						<input
+							class="range-right"
 							type="range"
 							id="zoom-slider"
 							min="1"
@@ -280,11 +315,19 @@
 				<section id="p-filter" class="panel">
 					<div class="field">
 						<label>Vignette Strength <span id="v-vignette">0%</span></label>
-						<input type="range" id="vignette" min="0" max="100" value="0" />
+						<input
+							class="range-right"
+							type="range"
+							id="vignette"
+							min="0"
+							max="100"
+							value="0"
+						/>
 					</div>
 					<div class="field">
 						<label>Radius <span id="v-vignette-size">50%</span></label>
 						<input
+							class="range-right"
 							type="range"
 							id="vignette-size"
 							min="10"
@@ -295,6 +338,7 @@
 					<div class="field">
 						<label>Penumbra <span id="v-vignette-contrast">0%</span></label>
 						<input
+							class="range-right"
 							type="range"
 							id="vignette-contrast"
 							min="0"
@@ -304,7 +348,14 @@
 					</div>
 					<div class="field">
 						<label>Blur <span id="v-blur">0px</span></label>
-						<input type="range" id="radial-blur" min="0" max="20" value="0" />
+						<input
+							class="range-right"
+							type="range"
+							id="radial-blur"
+							min="0"
+							max="20"
+							value="0"
+						/>
 					</div>
 					<button id="btn-reset-filters" class="full-width">
 						<span class="material-symbols-rounded">restart_alt</span> Reset
@@ -322,7 +373,14 @@
 					</div>
 					<div class="field">
 						<label>JPEG Quality <span id="v-qual">90%</span></label>
-						<input type="range" id="quality" min="75" max="90" value="90" />
+						<input
+							class="range-right"
+							type="range"
+							id="quality"
+							min="75"
+							max="90"
+							value="90"
+						/>
 					</div>
 					<div class="btn-grid">
 						<label for="file-input" class="file-label btn-cta">
