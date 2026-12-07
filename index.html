@@ -7,15 +7,14 @@
 		/>
 		<link href="manifest.json" rel="manifest" />
 		<link
-			rel="stylesheet"
 			href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+			rel="stylesheet"
 		/>
 		<meta charset="UTF-8" />
 		<meta
 			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
 			name="viewport"
 		/>
-		<title>&zwj;</title>
 		<style>
 			:root {
 				--bg: #222;
@@ -189,6 +188,7 @@
 				width: 100%;
 			}
 		</style>
+		<title>&zwj;</title>
 	</head>
 	<body>
 		<main class="viewport" id="viewport">
@@ -196,7 +196,6 @@
 				<canvas id="main-canvas"></canvas>
 			</div>
 		</main>
-
 		<footer class="controls-wrapper">
 			<div class="controls-scroll-area">
 				<section id="p-color" class="panel">
@@ -237,7 +236,6 @@
 						Color
 					</button>
 				</section>
-
 				<section id="p-shape" class="panel">
 					<div class="field">
 						<label>Aspect Ratio</label>
@@ -268,7 +266,6 @@
 						Shape
 					</button>
 				</section>
-
 				<section id="p-filter" class="panel">
 					<div class="field">
 						<label>Vignette Intensity <span id="v-vignette">0%</span></label>
@@ -301,7 +298,6 @@
 						Filters
 					</button>
 				</section>
-
 				<section id="p-file" class="panel active">
 					<div class="field">
 						<label>Export Resolution</label>
@@ -335,7 +331,6 @@
 					</div>
 				</section>
 			</div>
-
 			<div class="tabs-area">
 				<nav class="tabs">
 					<div class="tab" data-target="color">Color</div>
@@ -345,7 +340,6 @@
 				</nav>
 			</div>
 		</footer>
-
 		<script>
 			const app = {
 				canvas: document.getElementById('main-canvas'),
