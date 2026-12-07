@@ -218,7 +218,7 @@
 					</div>
 					<div class="field">
 						<label>Hue <span id="v-hue">0°</span></label>
-						<input type="range" id="hue" min="0" max="360" value="0" />
+						<input type="range" id="hue" min="-180" max="180" value="0" />
 					</div>
 					<div class="field">
 						<label>Red Channel <span id="v-red">100%</span></label>
@@ -293,9 +293,7 @@
 						/>
 					</div>
 					<div class="field">
-						<label
-							>Penumbra <span id="v-vignette-contrast">0%</span></label
-						>
+						<label>Penumbra <span id="v-vignette-contrast">0%</span></label>
 						<input
 							type="range"
 							id="vignette-contrast"
@@ -525,18 +523,10 @@
 				},
 
 				resetColor() {
-					;[
-						'hue',
-						'bright',
-						'contrast',
-						'saturate',
-						'red',
-						'green',
-						'blue',
-					].forEach(
-						(id) =>
-							(document.getElementById(id).value = id === 'hue' ? 0 : 100),
+					;['bright', 'contrast', 'saturate', 'red', 'green', 'blue'].forEach(
+						(id) => (document.getElementById(id).value = 100),
 					)
+					document.getElementById('hue').value = 0
 					document.getElementById('bg-color').value = '#000000'
 					this.render()
 				},
