@@ -1,11 +1,7 @@
 {
 	"background_color": "#222222",
 	"display": "standalone",
-	"display_override": [
-		"fullscreen",
-		"window-controls-overlay",
-		"minimal-ui"
-	],
+	"display_override": ["fullscreen", "window-controls-overlay", "minimal-ui"],
 	"icons": [
 		{
 			"src": "./icon-192-any.png",
