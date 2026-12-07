@@ -304,6 +304,10 @@
 							value="33"
 						/>
 					</div>
+					<div class="field">
+						<label>Radial Blur <span id="v-blur">0px</span></label>
+						<input type="range" id="radial-blur" min="0" max="20" value="0" />
+					</div>
 					<button id="btn-reset-filters" class="full-width">
 						<span class="material-symbols-rounded">restart_alt</span> Reset
 						Filters
@@ -554,6 +558,7 @@
 					document.getElementById('vignette').value = 0
 					document.getElementById('vignette-size').value = 80
 					document.getElementById('vignette-contrast').value = 33
+					document.getElementById('radial-blur').value = 0
 					this.render()
 				},
 
@@ -594,6 +599,68 @@
 
 					ctx.fillStyle = gradient
 					ctx.fillRect(0, 0, w, h)
+				},
+
+				applyRadialBlur(ctx, w, h) {
+					const blurVal = parseInt(
+						document.getElementById('radial-blur').value,
+						10,
+					)
+					if (blurVal === 0) return
+
+					const intensity = document.getElementById('vignette').value / 100
+					const sizePercent =
+						document.getElementById('vignette-size').value / 100
+					const contrast =
+						document.getElementById('vignette-contrast').value / 100
+					if (intensity === 0) return
+
+					const centerX = w / 2
+					const centerY = h / 2
+					const outerRadius =
+						Math.sqrt(centerX * centerX + centerY * centerY) * sizePercent
+					const innerRadius = outerRadius * contrast
+
+					const maskCanvas = document.createElement('canvas')
+					maskCanvas.width = w
+					maskCanvas.height = h
+					const mCtx = maskCanvas.getContext('2d')
+
+					const gradient = mCtx.createRadialGradient(
+						centerX,
+						centerY,
+						innerRadius,
+						centerX,
+						centerY,
+						outerRadius,
+					)
+					gradient.addColorStop(0, 'rgba(0,0,0,0)')
+					gradient.addColorStop(1, 'rgba(0,0,0,1)')
+					mCtx.fillStyle = gradient
+					mCtx.fillRect(0, 0, w, h)
+
+					const blurCanvas = document.createElement('canvas')
+					blurCanvas.width = w
+					blurCanvas.height = h
+					const bCtx = blurCanvas.getContext('2d')
+					bCtx.filter = `blur(${blurVal}px)`
+					bCtx.drawImage(ctx.canvas || this.canvas, 0, 0)
+
+					ctx.save()
+					ctx.globalCompositeOperation = 'source-over'
+
+					// We use a temporary canvas to clip the blur using the radial mask
+					const tempCanvas = document.createElement('canvas')
+					tempCanvas.width = w
+					tempCanvas.height = h
+					const tCtx = tempCanvas.getContext('2d')
+
+					tCtx.drawImage(blurCanvas, 0, 0)
+					tCtx.globalCompositeOperation = 'destination-in'
+					tCtx.drawImage(maskCanvas, 0, 0)
+
+					ctx.drawImage(tempCanvas, 0, 0)
+					ctx.restore()
 				},
 
 				exportImg() {
@@ -671,6 +738,7 @@
 						exportCtx.globalCompositeOperation = 'source-over'
 					}
 
+					this.applyRadialBlur(exportCtx, tw, th)
 					this.applyVignette(exportCtx, tw, th)
 
 					const link = document.createElement('a')
@@ -691,6 +759,7 @@
 					const v_int = document.getElementById('vignette').value
 					const v_size = document.getElementById('vignette-size').value
 					const v_con = document.getElementById('vignette-contrast').value
+					const blurVal = document.getElementById('radial-blur').value
 
 					const red = document.getElementById('red').value / 100
 					const green = document.getElementById('green').value / 100
@@ -707,6 +776,7 @@
 					document.getElementById('v-vignette').innerText = `${v_int}%`
 					document.getElementById('v-vignette-size').innerText = `${v_size}%`
 					document.getElementById('v-vignette-contrast').innerText = `${v_con}%`
+					document.getElementById('v-blur').innerText = `${blurVal}px`
 					document.getElementById('v-red').innerText =
 						`${Math.round(red * 100)}%`
 					document.getElementById('v-green').innerText =
@@ -792,6 +862,7 @@
 							this.ctx.restore()
 						}
 
+						this.applyRadialBlur(this.ctx, tw, th)
 						this.applyVignette(this.ctx, tw, th)
 					}
 				},
