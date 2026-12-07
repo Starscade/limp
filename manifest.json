@@ -4,29 +4,29 @@
 	"display_override": ["fullscreen", "window-controls-overlay", "minimal-ui"],
 	"icons": [
 		{
-			"src": "./icon-192-any.png",
-			"sizes": "192x192",
-			"type": "image/png",
+			"src": "./icon-144-any.webp",
+			"sizes": "144x144",
+			"type": "image/webp",
 			"purpose": "any"
 		},
 		{
-			"src": "./icon-512-mask.png",
+			"src": "./icon-512-mask.webp",
 			"sizes": "512x512",
-			"type": "image/png",
+			"type": "image/webp",
 			"purpose": "maskable"
 		}
 	],
 	"screenshots": [
 		{
 			"form_factor": "wide",
-			"sizes": "1920x1080",
-			"src": "/screenshot-landscape.png",
-			"type": "image/png"
+			"sizes": "960x540",
+			"src": "/screenshot-landscape.webp",
+			"type": "image/webp"
 		},
 		{
-			"sizes": "360x640",
-			"src": "/screenshot-portrait.png",
-			"type": "image/png"
+			"sizes": "320x640",
+			"src": "/screenshot-portrait.webp",
+			"type": "image/webp"
 		}
 	],
 	"short_name": "LIMP",
