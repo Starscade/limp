@@ -519,16 +519,16 @@
 					this.state.scale = 1
 					this.state.x = 0
 					this.state.y = 0
-					document.getElementById('rotate').value = 'initial'
-					document.getElementById('zoom-slider').value = 'initial'
-					document.getElementById('ratio').value = 'initial'
+					document.getElementById('rotate').value = 0
+					document.getElementById('zoom-slider').value = 1
+					document.getElementById('ratio').value = 'original'
 					this.render()
 				},
 
 				resetFilters() {
-					document.getElementById('vignette').value = 'initial'
-					document.getElementById('vignette-size').value = 'initial'
-					document.getElementById('vignette-contrast').value = 'initial'
+					document.getElementById('vignette').value = 0
+					document.getElementById('vignette-size').value = 80
+					document.getElementById('vignette-contrast').value = 33
 					this.render()
 				},
 
