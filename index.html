@@ -408,8 +408,8 @@
 						<label>Export Resolution</label>
 						<select id="res-scale">
 							<option value="original">Original</option>
-							<option value="1920">Medium</option>
-							<option value="512">Low</option>
+							<option value="half">Half</option>
+							<option value="quarter">Quarter</option>
 						</select>
 					</div>
 					<div class="btn-grid">
@@ -834,23 +834,23 @@
 					const exportCanvas = document.createElement('canvas')
 					const exportCtx = exportCanvas.getContext('2d')
 
-					let tw = this.canvas.width
-					let th = this.canvas.height
+					let tw = this.canvas.width * 4 // Base width is quarter res
+					let th = this.canvas.height * 4 // Base height is quarter res
 
-					let resScale = 1
-					if (resVal !== 'original') {
-						const maxPixels = parseInt(resVal, 10)
-						const currentMax = Math.max(tw, th)
-						resScale = maxPixels / currentMax
-						tw = tw * resScale
-						th = th * resScale
+					let scaleFactor = 1
+					if (resVal === 'half') {
+						scaleFactor = 0.5
+					} else if (resVal === 'quarter') {
+						scaleFactor = 0.25
 					}
 
-					exportCanvas.width = tw
-					exportCanvas.height = th
+					const finalW = tw * scaleFactor
+					const finalH = th * scaleFactor
 
-					// Use the exact same rendering logic as render()
-					this.renderToContext(exportCtx, tw, th, resScale)
+					exportCanvas.width = finalW
+					exportCanvas.height = finalH
+
+					this.renderToContext(exportCtx, finalW, finalH, scaleFactor)
 
 					const link = document.createElement('a')
 					link.download = `${this.state.fileName}_edit.jpg`
@@ -962,8 +962,9 @@
 							: (th = tw / targetRatio)
 					}
 
-					this.canvas.width = tw
-					this.canvas.height = th
+					// Preview always at quarter resolution
+					this.canvas.width = tw / 4
+					this.canvas.height = th / 4
 
 					const s = Math.min(
 						(this.viewport.clientWidth * 0.8) / tw,
@@ -972,17 +973,17 @@
 					this.container.style.width = `${tw * s}px`
 					this.container.style.height = `${th * s}px`
 
-					this.ctx.clearRect(0, 0, tw, th)
+					this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height)
 
 					if (this.state.comparing) {
 						this.ctx.fillStyle = 'black'
-						this.ctx.fillRect(0, 0, tw, th)
+						this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
 						this.ctx.filter = 'none'
 						this.ctx.save()
-						this.ctx.translate(tw / 2, th / 2)
+						this.ctx.translate(this.canvas.width / 2, this.canvas.height / 2)
 						const scale = Math.min(
-							tw / img.naturalWidth,
-							th / img.naturalHeight,
+							this.canvas.width / img.naturalWidth,
+							this.canvas.height / img.naturalHeight,
 						)
 						this.ctx.scale(scale, scale)
 						this.ctx.drawImage(
@@ -992,7 +993,12 @@
 						)
 						this.ctx.restore()
 					} else {
-						this.renderToContext(this.ctx, tw, th, 1)
+						this.renderToContext(
+							this.ctx,
+							this.canvas.width,
+							this.canvas.height,
+							0.25,
+						)
 					}
 				},
 			}
