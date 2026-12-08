@@ -498,7 +498,6 @@
 					const ctx = b.getContext('2d')
 					const idata = ctx.createImageData(256, 256)
 					for (let i = 0; i < idata.data.length; i += 4) {
-						// High-frequency white noise
 						const v = Math.random() * 255
 						idata.data[i] = idata.data[i + 1] = idata.data[i + 2] = v
 						idata.data[i + 3] = 255
@@ -815,11 +814,6 @@
 					if (noiseVal === 0) return
 
 					ctx.save()
-
-					// Film grain simulation:
-					// 1. Soften the overlay using 'soft-light' or 'overlay'
-					// 2. Adjust opacity based on slider
-					// 3. We use the noise buffer as a repeating pattern
 					ctx.globalAlpha = noiseVal / 100
 					ctx.globalCompositeOperation = 'soft-light'
 
@@ -855,66 +849,64 @@
 					exportCanvas.width = tw
 					exportCanvas.height = th
 
-					const h = document.getElementById('hue').value
-					const b = document.getElementById('bright').value
-					const c = document.getElementById('contrast').value
-					const s_val = document.getElementById('saturate').value
-					const r = document.getElementById('rotate').value
-					const bg = document.getElementById('bg-color').value
-					const red = document.getElementById('red').value / 100
-					const green = document.getElementById('green').value / 100
-					const blue = document.getElementById('blue').value / 100
-
-					exportCtx.fillStyle = bg
-					exportCtx.fillRect(0, 0, tw, th)
-
-					let filterStr = `hue-rotate(${h}deg) brightness(${b}%) contrast(${c}%) saturate(${s_val}%)`
-					exportCtx.filter = filterStr
-
-					exportCtx.save()
-					exportCtx.translate(tw / 2, th / 2)
-					exportCtx.rotate(
-						((parseFloat(r) + this.state.rotation90) * Math.PI) / 180,
-					)
-					exportCtx.scale(this.state.flipH * 1, this.state.flipV * 1)
-
-					const containScale = Math.min(
-						this.canvas.width / this.state.img.naturalWidth,
-						this.canvas.height / this.state.img.naturalHeight,
-					)
-					const actualScale = this.state.scale * containScale * resScale
-
-					exportCtx.scale(actualScale, actualScale)
-					exportCtx.translate(this.state.x * resScale, this.state.y * resScale)
-					exportCtx.drawImage(
-						this.state.img,
-						-this.state.img.naturalWidth / 2,
-						-this.state.img.naturalHeight / 2,
-					)
-					exportCtx.restore()
-
-					exportCtx.filter = 'none'
-
-					if (red !== 1 || green !== 1 || blue !== 1) {
-						const channelCanvas = document.createElement('canvas')
-						channelCanvas.width = tw
-						channelCanvas.height = th
-						const cCtx = channelCanvas.getContext('2d')
-						cCtx.fillStyle = `rgb(${Math.round(red * 255)}, ${Math.round(green * 255)}, ${Math.round(blue * 255)})`
-						cCtx.fillRect(0, 0, tw, th)
-						exportCtx.globalCompositeOperation = 'multiply'
-						exportCtx.drawImage(channelCanvas, 0, 0)
-						exportCtx.globalCompositeOperation = 'source-over'
-					}
-
-					this.applyRadialBlur(exportCtx, tw, th)
-					this.applyVignette(exportCtx, tw, th)
-					this.applyNoise(exportCtx, tw, th)
+					// Use the exact same rendering logic as render()
+					this.renderToContext(exportCtx, tw, th, resScale)
 
 					const link = document.createElement('a')
 					link.download = `${this.state.fileName}_edit.jpg`
 					link.href = exportCanvas.toDataURL('image/jpeg', quality)
 					link.click()
+				},
+
+				renderToContext(ctx, w, h, scaleFactor = 1) {
+					const { img } = this.state
+					if (!img) return
+
+					const h_val = document.getElementById('hue').value
+					const b_val = document.getElementById('bright').value
+					const c_val = document.getElementById('contrast').value
+					const s_val = document.getElementById('saturate').value
+					const r_val = document.getElementById('rotate').value
+					const bg = document.getElementById('bg-color').value
+					const red = document.getElementById('red').value / 100
+					const green = document.getElementById('green').value / 100
+					const blue = document.getElementById('blue').value / 100
+
+					ctx.fillStyle = bg
+					ctx.fillRect(0, 0, w, h)
+					ctx.filter = `hue-rotate(${h_val}deg) brightness(${b_val}%) contrast(${c_val}%) saturate(${s_val}%)`
+
+					ctx.save()
+					ctx.translate(w / 2, h / 2)
+					ctx.rotate(
+						((parseFloat(r_val) + this.state.rotation90) * Math.PI) / 180,
+					)
+					ctx.scale(this.state.flipH, this.state.flipV)
+
+					const containScale = Math.min(
+						w / img.naturalWidth,
+						h / img.naturalHeight,
+					)
+					const actualScale = this.state.scale * containScale
+
+					ctx.scale(actualScale, actualScale)
+					ctx.translate(this.state.x * scaleFactor, this.state.y * scaleFactor)
+					ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2)
+					ctx.restore()
+
+					ctx.filter = 'none'
+
+					if (red !== 1 || green !== 1 || blue !== 1) {
+						ctx.save()
+						ctx.globalCompositeOperation = 'multiply'
+						ctx.fillStyle = `rgb(${Math.round(red * 255)}, ${Math.round(green * 255)}, ${Math.round(blue * 255)})`
+						ctx.fillRect(0, 0, w, h)
+						ctx.restore()
+					}
+
+					this.applyRadialBlur(ctx, w, h)
+					this.applyVignette(ctx, w, h)
+					this.applyNoise(ctx, w, h)
 				},
 
 				render() {
@@ -1000,45 +992,7 @@
 						)
 						this.ctx.restore()
 					} else {
-						this.ctx.fillStyle = bg
-						this.ctx.fillRect(0, 0, tw, th)
-						this.ctx.filter = `hue-rotate(${h}deg) brightness(${b}%) contrast(${c}%) saturate(${s_val}%)`
-
-						this.ctx.save()
-						this.ctx.translate(tw / 2, th / 2)
-						this.ctx.rotate(
-							((parseFloat(r) + this.state.rotation90) * Math.PI) / 180,
-						)
-						this.ctx.scale(this.state.flipH, this.state.flipV)
-
-						const containScale = Math.min(
-							tw / img.naturalWidth,
-							th / img.naturalHeight,
-						)
-						const actualScale = this.state.scale * containScale
-
-						this.ctx.scale(actualScale, actualScale)
-						this.ctx.translate(this.state.x, this.state.y)
-						this.ctx.drawImage(
-							img,
-							-img.naturalWidth / 2,
-							-img.naturalHeight / 2,
-						)
-						this.ctx.restore()
-
-						this.ctx.filter = 'none'
-
-						if (red !== 1 || green !== 1 || blue !== 1) {
-							this.ctx.save()
-							this.ctx.globalCompositeOperation = 'multiply'
-							this.ctx.fillStyle = `rgb(${Math.round(red * 255)}, ${Math.round(green * 255)}, ${Math.round(blue * 255)})`
-							this.ctx.fillRect(0, 0, tw, th)
-							this.ctx.restore()
-						}
-
-						this.applyRadialBlur(this.ctx, tw, th)
-						this.applyVignette(this.ctx, tw, th)
-						this.applyNoise(this.ctx, tw, th)
+						this.renderToContext(this.ctx, tw, th, 1)
 					}
 				},
 			}
