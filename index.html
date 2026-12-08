@@ -441,6 +441,14 @@
 				viewport: document.getElementById('viewport'),
 				scrollArea: document.querySelector('.controls-scroll-area'),
 
+				// High Performance GPU Buffers (Offscreen)
+				buffers: {
+					noise: document.createElement('canvas'),
+					mask: document.createElement('canvas'),
+					blur: document.createElement('canvas'),
+					temp: document.createElement('canvas'),
+				},
+
 				defaults: {
 					'bg-color': '#000000',
 					bright: 100,
@@ -478,9 +486,24 @@
 				},
 
 				init() {
+					this.setupNoiseBuffer()
 					this.applyDefaults()
 					this.bindEvents()
-					this.render() // Run render once to populate all labels
+					this.render()
+				},
+
+				setupNoiseBuffer() {
+					const b = this.buffers.noise
+					b.width = b.height = 256
+					const ctx = b.getContext('2d')
+					const idata = ctx.createImageData(256, 256)
+					for (let i = 0; i < idata.data.length; i += 4) {
+						// High-frequency white noise
+						const v = Math.random() * 255
+						idata.data[i] = idata.data[i + 1] = idata.data[i + 2] = v
+						idata.data[i + 3] = 255
+					}
+					ctx.putImageData(idata, 0, 0)
 				},
 
 				applyDefaults() {
@@ -742,11 +765,12 @@
 					if (blurVal === 0) return
 
 					const intensity = document.getElementById('vignette').value / 100
+					if (intensity === 0) return
+
 					const sizePercent =
 						document.getElementById('vignette-size').value / 100
 					const contrast =
 						document.getElementById('vignette-contrast').value / 100
-					if (intensity === 0) return
 
 					const centerX = w / 2
 					const centerY = h / 2
@@ -754,10 +778,13 @@
 						Math.sqrt(centerX * centerX + centerY * centerY) * sizePercent
 					const innerRadius = outerRadius * contrast
 
-					const maskCanvas = document.createElement('canvas')
-					maskCanvas.width = w
-					maskCanvas.height = h
-					const mCtx = maskCanvas.getContext('2d')
+					const { mask, blur, temp } = this.buffers
+					mask.width = blur.width = temp.width = w
+					mask.height = blur.height = temp.height = h
+
+					const mCtx = mask.getContext('2d')
+					const bCtx = blur.getContext('2d')
+					const tCtx = temp.getContext('2d')
 
 					const gradient = mCtx.createRadialGradient(
 						centerX,
@@ -772,44 +799,35 @@
 					mCtx.fillStyle = gradient
 					mCtx.fillRect(0, 0, w, h)
 
-					const blurCanvas = document.createElement('canvas')
-					blurCanvas.width = w
-					blurCanvas.height = h
-					const bCtx = blurCanvas.getContext('2d')
 					bCtx.filter = `blur(${blurVal}px)`
 					bCtx.drawImage(ctx.canvas || this.canvas, 0, 0)
 
-					ctx.save()
-					ctx.globalCompositeOperation = 'source-over'
-
-					const tempCanvas = document.createElement('canvas')
-					tempCanvas.width = w
-					tempCanvas.height = h
-					const tCtx = tempCanvas.getContext('2d')
-
-					tCtx.drawImage(blurCanvas, 0, 0)
+					tCtx.clearRect(0, 0, w, h)
+					tCtx.drawImage(blur, 0, 0)
 					tCtx.globalCompositeOperation = 'destination-in'
-					tCtx.drawImage(maskCanvas, 0, 0)
+					tCtx.drawImage(mask, 0, 0)
 
-					ctx.drawImage(tempCanvas, 0, 0)
-					ctx.restore()
+					ctx.drawImage(temp, 0, 0)
 				},
 
 				applyNoise(ctx, w, h) {
 					const noiseVal = parseInt(document.getElementById('noise').value, 10)
 					if (noiseVal === 0) return
 
-					const imageData = ctx.getImageData(0, 0, w, h)
-					const data = imageData.data
-					const strength = (noiseVal / 100) * 100 // Adjust scale of noise intensity
+					ctx.save()
 
-					for (let i = 0; i < data.length; i += 4) {
-						const noise = (Math.random() - 0.5) * strength
-						data[i] += noise // Red
-						data[i + 1] += noise // Green
-						data[i + 2] += noise // Blue
-					}
-					ctx.putImageData(imageData, 0, 0)
+					// Film grain simulation:
+					// 1. Soften the overlay using 'soft-light' or 'overlay'
+					// 2. Adjust opacity based on slider
+					// 3. We use the noise buffer as a repeating pattern
+					ctx.globalAlpha = noiseVal / 100
+					ctx.globalCompositeOperation = 'soft-light'
+
+					const pattern = ctx.createPattern(this.buffers.noise, 'repeat')
+					ctx.fillStyle = pattern
+					ctx.fillRect(0, 0, w, h)
+
+					ctx.restore()
 				},
 
 				exportImg() {
