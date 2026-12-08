@@ -425,22 +425,22 @@
 
 				defaults: {
 					'bg-color': '#000000',
-					bright: '100',
-					contrast: '100',
-					saturate: '100',
-					hue: '0',
-					red: '100',
-					green: '100',
-					blue: '100',
+					bright: 100,
+					contrast: 100,
+					saturate: 100,
+					hue: 0,
+					red: 100,
+					green: 100,
+					blue: 100,
 					ratio: 'original',
-					'zoom-slider': '1',
-					rotate: '0',
-					vignette: '0',
-					'vignette-size': '80',
-					'vignette-contrast': '33',
-					'radial-blur': '4',
-					noise: '0',
-					quality: '90',
+					'zoom-slider': 1,
+					rotate: 0,
+					vignette: 0,
+					'vignette-size': 80,
+					'vignette-contrast': 33,
+					'radial-blur': 4,
+					noise: 0,
+					quality: 90,
 					'res-scale': 'original',
 				},
 
@@ -470,7 +470,7 @@
 						const el = document.getElementById(id)
 						if (el) el.value = value
 					})
-					this.state.scale = parseFloat(this.defaults['zoom-slider'])
+					this.state.scale = this.defaults['zoom-slider']
 				},
 
 				bindEvents() {
@@ -629,7 +629,7 @@
 				},
 
 				resetShape() {
-					this.state.scale = parseFloat(this.defaults['zoom-slider'])
+					this.state.scale = this.defaults['zoom-slider']
 					this.state.x = 0
 					this.state.y = 0
 					this.state.rotation90 = 0
@@ -659,7 +659,7 @@
 
 				reset() {
 					this.applyDefaults()
-					this.state.scale = parseFloat(this.defaults['zoom-slider'])
+					this.state.scale = this.defaults['zoom-slider']
 					this.state.x = 0
 					this.state.y = 0
 					this.state.rotation90 = 0
