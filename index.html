@@ -420,6 +420,7 @@
 				ctx: document.getElementById('main-canvas').getContext('2d'),
 				container: document.getElementById('canvas-container'),
 				viewport: document.getElementById('viewport'),
+				scrollArea: document.querySelector('.controls-scroll-area'),
 
 				state: {
 					scale: 1,
@@ -450,6 +451,7 @@
 							document
 								.getElementById(`p-${tab.dataset.target}`)
 								.classList.add('active')
+							this.scrollArea.scrollTop = 0
 						}
 					})
 
