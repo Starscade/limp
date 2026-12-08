@@ -879,7 +879,7 @@
 					ctx.save()
 					ctx.translate(w / 2, h / 2)
 					ctx.rotate(
-						((parseFloat(r_val) + this.state.rotation90) * Math.PI) / 180,
+						((parseFloat(-r_val) + this.state.rotation90) * Math.PI) / 180,
 					)
 					ctx.scale(this.state.flipH, this.state.flipV)
 
