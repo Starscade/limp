@@ -198,7 +198,7 @@
 		</style>
 		<title>&zwj;</title>
 	</head>
-	<body>
+	<body id="app-body">
 		<main class="viewport" id="viewport">
 			<div id="canvas-container">
 				<canvas id="main-canvas"></canvas>
@@ -391,6 +391,10 @@
 						<button id="compare-btn">
 							<span class="material-symbols-rounded">visibility</span> Compare
 						</button>
+						<button id="btn-fullscreen">
+							<span class="material-symbols-rounded">fullscreen</span>
+							Fullscreen
+						</button>
 						<button id="btn-reset-all">
 							<span class="material-symbols-rounded">restart_alt</span> Reset
 							All
@@ -550,6 +554,17 @@
 							this.reset()
 					}
 					document.getElementById('btn-export').onclick = () => this.exportImg()
+					document.getElementById('btn-fullscreen').onclick = () => {
+						if (!document.fullscreenElement) {
+							document.documentElement.requestFullscreen().catch((e) => {
+								console.error(
+									`Error attempting to enable full-screen mode: ${e.message}`,
+								)
+							})
+						} else {
+							document.exitFullscreen()
+						}
+					}
 					document.getElementById('compare-btn').onmousedown = () => {
 						this.state.comparing = true
 						this.render()
