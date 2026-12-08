@@ -808,7 +808,9 @@
 
 					exportCtx.save()
 					exportCtx.translate(tw / 2, th / 2)
-					exportCtx.rotate(((r + this.state.rotation90) * Math.PI) / 180)
+					exportCtx.rotate(
+						((parseFloat(r) + this.state.rotation90) * Math.PI) / 180,
+					)
 					exportCtx.scale(this.state.flipH * 1, this.state.flipV * 1)
 
 					const containScale = Math.min(
@@ -936,7 +938,9 @@
 
 						this.ctx.save()
 						this.ctx.translate(tw / 2, th / 2)
-						this.ctx.rotate(((r + this.state.rotation90) * Math.PI) / 180)
+						this.ctx.rotate(
+							((parseFloat(r) + this.state.rotation90) * Math.PI) / 180,
+						)
 						this.ctx.scale(this.state.flipH, this.state.flipV)
 
 						const containScale = Math.min(
