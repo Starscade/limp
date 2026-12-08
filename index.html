@@ -350,6 +350,16 @@
 							max="20"
 						/>
 					</div>
+					<div class="field">
+						<label>Noise <span id="v-noise"></span></label>
+						<input
+							class="range-right"
+							type="range"
+							id="noise"
+							min="0"
+							max="100"
+						/>
+					</div>
 					<button id="btn-reset-filters" class="full-width">
 						<span class="material-symbols-rounded">restart_alt</span> Reset
 						Filters
@@ -429,6 +439,7 @@
 					'vignette-size': '80',
 					'vignette-contrast': '33',
 					'radial-blur': '4',
+					noise: '0',
 					quality: '90',
 					'res-scale': 'original',
 				},
@@ -638,6 +649,7 @@
 						'vignette-size',
 						'vignette-contrast',
 						'radial-blur',
+						'noise',
 					]
 					filterIds.forEach((id) => {
 						document.getElementById(id).value = this.defaults[id]
@@ -765,6 +777,23 @@
 					ctx.restore()
 				},
 
+				applyNoise(ctx, w, h) {
+					const noiseVal = parseInt(document.getElementById('noise').value, 10)
+					if (noiseVal === 0) return
+
+					const imageData = ctx.getImageData(0, 0, w, h)
+					const data = imageData.data
+					const strength = (noiseVal / 100) * 100 // Adjust scale of noise intensity
+
+					for (let i = 0; i < data.length; i += 4) {
+						const noise = (Math.random() - 0.5) * strength
+						data[i] += noise // Red
+						data[i + 1] += noise // Green
+						data[i + 2] += noise // Blue
+					}
+					ctx.putImageData(imageData, 0, 0)
+				},
+
 				exportImg() {
 					if (!this.state.img) return
 
@@ -844,6 +873,7 @@
 
 					this.applyRadialBlur(exportCtx, tw, th)
 					this.applyVignette(exportCtx, tw, th)
+					this.applyNoise(exportCtx, tw, th)
 
 					const link = document.createElement('a')
 					link.download = `${this.state.fileName}_edit.jpg`
@@ -864,6 +894,7 @@
 					const v_size = document.getElementById('vignette-size').value
 					const v_con = document.getElementById('vignette-contrast').value
 					const blurVal = document.getElementById('radial-blur').value
+					const noiseVal = document.getElementById('noise').value
 
 					const red = document.getElementById('red').value / 100
 					const green = document.getElementById('green').value / 100
@@ -881,6 +912,7 @@
 					document.getElementById('v-vignette-size').innerText = `${v_size}%`
 					document.getElementById('v-vignette-contrast').innerText = `${v_con}%`
 					document.getElementById('v-blur').innerText = `${blurVal}px`
+					document.getElementById('v-noise').innerText = `${noiseVal}%`
 					document.getElementById('v-red').innerText =
 						`${Math.round(red * 100)}%`
 					document.getElementById('v-green').innerText =
@@ -970,6 +1002,7 @@
 
 						this.applyRadialBlur(this.ctx, tw, th)
 						this.applyVignette(this.ctx, tw, th)
+						this.applyNoise(this.ctx, tw, th)
 					}
 				},
 			}
