@@ -22,18 +22,15 @@
 				--fg: AntiqueWhite;
 				--radius: 3px;
 				--surface: var(--bg);
-
 				font-family: sans-serif;
 				font-size: 12pt;
 				scrollbar-color: var(--fg) transparent;
 				user-select: none;
 			}
-
 			* {
 				box-sizing: border-box;
 				-webkit-tap-highlight-color: transparent;
 			}
-
 			body {
 				margin: 0;
 				background: var(--bg);
@@ -43,7 +40,6 @@
 				grid-template-rows: 1fr auto;
 				overflow: hidden;
 			}
-
 			button,
 			input,
 			select,
@@ -54,7 +50,6 @@
 				font-size: inherit;
 				outline: none;
 			}
-
 			button,
 			.file-label,
 			.tab {
@@ -68,18 +63,15 @@
 				justify-content: center;
 				gap: 0.5rem;
 			}
-
 			button:active,
 			.tab:active {
 				opacity: 0.8;
 			}
-
 			canvas {
 				display: block;
 				max-height: 100%;
 				max-width: 100%;
 			}
-
 			input[type='color'] {
 				background: var(--border);
 				border: 1px solid var(--border);
@@ -88,7 +80,6 @@
 				padding: 2px;
 				width: 100%;
 			}
-
 			input[type='range'] {
 				accent-color: var(--fg);
 				appearance: none;
@@ -100,14 +91,12 @@
 				);
 				height: 2px;
 			}
-
 			label {
 				color: var(--fg);
 				display: flex;
 				justify-content: space-between;
 				opacity: 0.8;
 			}
-
 			select {
 				width: 100%;
 				padding: 0.6rem;
@@ -116,7 +105,6 @@
 				border: 1px solid var(--border);
 				border-radius: var(--radius);
 			}
-
 			.btn-cta,
 			.tab.active {
 				background: var(--fg);
@@ -124,13 +112,11 @@
 				color: var(--bg);
 				font-weight: bold;
 			}
-
 			.btn-grid {
 				display: grid;
 				grid-template-columns: repeat(2, 1fr);
 				gap: 0.6rem;
 			}
-
 			.controls-wrapper {
 				background: var(--surface);
 				border-top: 1px solid var(--border);
@@ -139,35 +125,29 @@
 				max-height: 40vh;
 				width: 100%;
 			}
-
 			.controls-scroll-area {
 				padding: 1rem;
 				overflow-y: auto;
 				flex: 1;
 			}
-
 			.field {
 				display: flex;
 				flex-direction: column;
 				gap: 0.4rem;
 			}
-
 			.full-width {
 				width: 100%;
 			}
-
 			.tabs {
 				display: grid;
 				grid-template-columns: repeat(4, 1fr);
 				gap: 0.5rem;
 			}
-
 			.tabs-area {
 				padding: 1rem;
 				background: var(--surface);
 				border-top: 1px solid var(--border);
 			}
-
 			.panel {
 				display: none;
 				flex-direction: column;
@@ -176,7 +156,6 @@
 			.panel.active {
 				display: flex;
 			}
-
 			.range-right {
 				background: linear-gradient(
 					to right,
@@ -184,7 +163,6 @@
 					var(--fg)
 				) !important;
 			}
-
 			.viewport {
 				position: relative;
 				overflow: hidden;
@@ -194,16 +172,13 @@
 				background: var(--bg);
 				padding: 20px;
 			}
-
 			#canvas-container {
 				line-height: 0;
 				position: relative;
 			}
-
 			#file-input {
 				display: none;
 			}
-
 			@media (orientation: landscape) {
 				body {
 					grid-template-rows: 1fr;
@@ -414,8 +389,7 @@
 					</div>
 					<div class="btn-grid">
 						<button id="compare-btn">
-							<span class="material-symbols-rounded">visibility</span>
-							Compare
+							<span class="material-symbols-rounded">visibility</span> Compare
 						</button>
 						<button id="btn-reset-all">
 							<span class="material-symbols-rounded">restart_alt</span> Reset
@@ -440,15 +414,12 @@
 				container: document.getElementById('canvas-container'),
 				viewport: document.getElementById('viewport'),
 				scrollArea: document.querySelector('.controls-scroll-area'),
-
-				// High Performance GPU Buffers (Offscreen)
 				buffers: {
 					noise: document.createElement('canvas'),
 					mask: document.createElement('canvas'),
 					blur: document.createElement('canvas'),
 					temp: document.createElement('canvas'),
 				},
-
 				defaults: {
 					'bg-color': '#000000',
 					bright: 100,
@@ -469,7 +440,6 @@
 					quality: 90,
 					'res-scale': 'original',
 				},
-
 				state: {
 					scale: 1,
 					x: 0,
@@ -484,14 +454,12 @@
 					flipH: 1,
 					flipV: 1,
 				},
-
 				init() {
 					this.setupNoiseBuffer()
 					this.applyDefaults()
 					this.bindEvents()
 					this.render()
 				},
-
 				setupNoiseBuffer() {
 					const b = this.buffers.noise
 					b.width = b.height = 256
@@ -504,7 +472,6 @@
 					}
 					ctx.putImageData(idata, 0, 0)
 				},
-
 				applyDefaults() {
 					Object.entries(this.defaults).forEach(([id, value]) => {
 						const el = document.getElementById(id)
@@ -512,7 +479,6 @@
 					})
 					this.state.scale = this.defaults['zoom-slider']
 				},
-
 				bindEvents() {
 					document.querySelectorAll('.tab').forEach((tab) => {
 						tab.onclick = () => {
@@ -526,12 +492,10 @@
 							this.scrollArea.scrollTop = 0
 						}
 					})
-
 					const fileInput = document.getElementById('file-input')
 					fileInput.onchange = (e) => {
 						const file = e.target.files[0]
 						if (!file) return
-
 						if (
 							this.state.img &&
 							!confirm(
@@ -541,10 +505,8 @@
 							fileInput.value = ''
 							return
 						}
-
 						this.state.fileName =
 							file.name.substring(0, file.name.lastIndexOf('.')) || 'image'
-
 						const reader = new FileReader()
 						reader.onload = (ev) => {
 							const img = new Image()
@@ -556,23 +518,19 @@
 						}
 						reader.readAsDataURL(file)
 					}
-
 					document.querySelectorAll('input, select').forEach((el) => {
 						el.oninput = () => {
-							if (el.id === 'zoom-slider') {
+							if (el.id === 'zoom-slider')
 								this.state.scale = parseFloat(el.value)
-							}
 							this.render()
 						}
 					})
-
 					document.getElementById('btn-reset-color').onclick = () =>
 						this.resetColor()
 					document.getElementById('btn-reset-shape').onclick = () =>
 						this.resetShape()
 					document.getElementById('btn-reset-filters').onclick = () =>
 						this.resetFilters()
-
 					document.getElementById('btn-rotate-90').onclick = () => {
 						this.state.rotation90 = (this.state.rotation90 + 90) % 360
 						this.render()
@@ -585,17 +543,13 @@
 						this.state.flipV *= -1
 						this.render()
 					}
-
 					document.getElementById('btn-reset-all').onclick = () => {
 						if (
 							confirm('Are you sure you want to reset all settings to default?')
-						) {
+						)
 							this.reset()
-						}
 					}
-
 					document.getElementById('btn-export').onclick = () => this.exportImg()
-
 					document.getElementById('compare-btn').onmousedown = () => {
 						this.state.comparing = true
 						this.render()
@@ -613,28 +567,20 @@
 						this.state.comparing = false
 						this.render()
 					}
-
 					const start = (x, y) => {
 						if (!this.state.img) return
 						this.state.drag = true
 						const rect = this.canvas.getBoundingClientRect()
-						this.state.sx =
-							(x - rect.left) * (this.canvas.width / rect.width) - this.state.x
-						this.state.sy =
-							(y - rect.top) * (this.canvas.height / rect.height) - this.state.y
+						this.state.sx = x - rect.left - this.state.x
+						this.state.sy = y - rect.top - this.state.y
 					}
-
 					const move = (x, y) => {
 						if (!this.state.drag) return
 						const rect = this.canvas.getBoundingClientRect()
-						this.state.x =
-							(x - rect.left) * (this.canvas.width / rect.width) - this.state.sx
-						this.state.y =
-							(y - rect.top) * (this.canvas.height / rect.height) -
-							this.state.sy
+						this.state.x = x - rect.left - this.state.sx
+						this.state.y = y - rect.top - this.state.sy
 						this.render()
 					}
-
 					this.viewport.onmousedown = (e) => {
 						if (e.target.closest('#compare-btn')) return
 						start(e.clientX, e.clientY)
@@ -650,7 +596,6 @@
 					this.viewport.ontouchend = () => (this.state.drag = false)
 					window.onresize = () => this.render()
 				},
-
 				resetColor() {
 					const colorIds = [
 						'bright',
@@ -667,7 +612,6 @@
 					})
 					this.render()
 				},
-
 				resetShape() {
 					this.state.scale = this.defaults['zoom-slider']
 					this.state.x = 0
@@ -675,14 +619,12 @@
 					this.state.rotation90 = 0
 					this.state.flipH = 1
 					this.state.flipV = 1
-
 					const shapeIds = ['rotate', 'zoom-slider', 'ratio']
 					shapeIds.forEach((id) => {
 						document.getElementById(id).value = this.defaults[id]
 					})
 					this.render()
 				},
-
 				resetFilters() {
 					const filterIds = [
 						'vignette',
@@ -696,7 +638,6 @@
 					})
 					this.render()
 				},
-
 				reset() {
 					this.applyDefaults()
 					this.state.scale = this.defaults['zoom-slider']
@@ -707,7 +648,6 @@
 					this.state.flipV = 1
 					this.render()
 				},
-
 				applyVignette(ctx, w, h) {
 					const intensity = document.getElementById('vignette').value / 100
 					const sizePercent =
@@ -715,9 +655,7 @@
 					const contrast =
 						document.getElementById('vignette-contrast').value / 100
 					if (intensity === 0) return
-
 					const bg = document.getElementById('bg-color').value
-
 					let r = 0,
 						g = 0,
 						b = 0
@@ -733,14 +671,11 @@
 							b = parseInt(hex.substring(4, 6), 16)
 						}
 					}
-
-					const centerX = w / 2
-					const centerY = h / 2
+					const centerX = w / 2,
+						centerY = h / 2
 					const outerRadius =
 						Math.sqrt(centerX * centerX + centerY * centerY) * sizePercent
-
 					const innerRadius = outerRadius * contrast
-
 					const gradient = ctx.createRadialGradient(
 						centerX,
 						centerY,
@@ -751,40 +686,32 @@
 					)
 					gradient.addColorStop(0, `rgba(${r},${g},${b},0)`)
 					gradient.addColorStop(1, `rgba(${r},${g},${b},${intensity})`)
-
 					ctx.fillStyle = gradient
 					ctx.fillRect(0, 0, w, h)
 				},
-
 				applyRadialBlur(ctx, w, h) {
 					const blurVal = parseInt(
 						document.getElementById('radial-blur').value,
 						10,
 					)
 					if (blurVal === 0) return
-
 					const intensity = document.getElementById('vignette').value / 100
 					if (intensity === 0) return
-
 					const sizePercent =
 						document.getElementById('vignette-size').value / 100
 					const contrast =
 						document.getElementById('vignette-contrast').value / 100
-
-					const centerX = w / 2
-					const centerY = h / 2
+					const centerX = w / 2,
+						centerY = h / 2
 					const outerRadius =
 						Math.sqrt(centerX * centerX + centerY * centerY) * sizePercent
 					const innerRadius = outerRadius * contrast
-
 					const { mask, blur, temp } = this.buffers
 					mask.width = blur.width = temp.width = w
 					mask.height = blur.height = temp.height = h
-
-					const mCtx = mask.getContext('2d')
-					const bCtx = blur.getContext('2d')
-					const tCtx = temp.getContext('2d')
-
+					const mCtx = mask.getContext('2d'),
+						bCtx = blur.getContext('2d'),
+						tCtx = temp.getContext('2d')
 					const gradient = mCtx.createRadialGradient(
 						centerX,
 						centerY,
@@ -797,105 +724,83 @@
 					gradient.addColorStop(1, 'rgba(0,0,0,1)')
 					mCtx.fillStyle = gradient
 					mCtx.fillRect(0, 0, w, h)
-
 					bCtx.filter = `blur(${blurVal}px)`
 					bCtx.drawImage(ctx.canvas || this.canvas, 0, 0)
-
 					tCtx.clearRect(0, 0, w, h)
 					tCtx.drawImage(blur, 0, 0)
 					tCtx.globalCompositeOperation = 'destination-in'
 					tCtx.drawImage(mask, 0, 0)
-
 					ctx.drawImage(temp, 0, 0)
 				},
-
 				applyNoise(ctx, w, h) {
 					const noiseVal = parseInt(document.getElementById('noise').value, 10)
 					if (noiseVal === 0) return
-
 					ctx.save()
 					ctx.globalAlpha = noiseVal / 100
 					ctx.globalCompositeOperation = 'soft-light'
-
 					const pattern = ctx.createPattern(this.buffers.noise, 'repeat')
 					ctx.fillStyle = pattern
 					ctx.fillRect(0, 0, w, h)
-
 					ctx.restore()
 				},
-
 				exportImg() {
 					if (!this.state.img) return
-
 					const resVal = document.getElementById('res-scale').value
 					const quality =
 						parseFloat(document.getElementById('quality').value) / 100
-
 					const exportCanvas = document.createElement('canvas')
 					const exportCtx = exportCanvas.getContext('2d')
-
-					let tw = this.canvas.width * 4 // Base width is quarter res
-					let th = this.canvas.height * 4 // Base height is quarter res
-
+					let tw = this.canvas.width * 4,
+						th = this.canvas.height * 4
 					let scaleFactor = 1
-					if (resVal === 'half') {
-						scaleFactor = 0.5
-					} else if (resVal === 'quarter') {
-						scaleFactor = 0.25
-					}
-
-					const finalW = tw * scaleFactor
-					const finalH = th * scaleFactor
-
+					if (resVal === 'half') scaleFactor = 0.5
+					else if (resVal === 'quarter') scaleFactor = 0.25
+					const finalW = tw * scaleFactor,
+						finalH = th * scaleFactor
 					exportCanvas.width = finalW
 					exportCanvas.height = finalH
-
 					this.renderToContext(exportCtx, finalW, finalH, scaleFactor)
-
 					const link = document.createElement('a')
 					link.download = `${this.state.fileName}_edit.jpg`
 					link.href = exportCanvas.toDataURL('image/jpeg', quality)
 					link.click()
 				},
-
 				renderToContext(ctx, w, h, scaleFactor = 1) {
 					const { img } = this.state
 					if (!img) return
-
-					const h_val = document.getElementById('hue').value
-					const b_val = document.getElementById('bright').value
-					const c_val = document.getElementById('contrast').value
-					const s_val = document.getElementById('saturate').value
-					const r_val = document.getElementById('rotate').value
-					const bg = document.getElementById('bg-color').value
-					const red = document.getElementById('red').value / 100
-					const green = document.getElementById('green').value / 100
-					const blue = document.getElementById('blue').value / 100
-
+					const h_val = document.getElementById('hue').value,
+						b_val = document.getElementById('bright').value,
+						c_val = document.getElementById('contrast').value,
+						s_val = document.getElementById('saturate').value,
+						r_val = document.getElementById('rotate').value,
+						bg = document.getElementById('bg-color').value
+					const red = document.getElementById('red').value / 100,
+						green = document.getElementById('green').value / 100,
+						blue = document.getElementById('blue').value / 100
 					ctx.fillStyle = bg
 					ctx.fillRect(0, 0, w, h)
 					ctx.filter = `hue-rotate(${h_val}deg) brightness(${b_val}%) contrast(${c_val}%) saturate(${s_val}%)`
-
 					ctx.save()
 					ctx.translate(w / 2, h / 2)
 					ctx.rotate(
 						((parseFloat(-r_val) + this.state.rotation90) * Math.PI) / 180,
 					)
 					ctx.scale(this.state.flipH, this.state.flipV)
-
 					const containScale = Math.min(
 						w / img.naturalWidth,
 						h / img.naturalHeight,
 					)
 					const actualScale = this.state.scale * containScale
-
+					const screenToCanvasRatio =
+						w / (this.canvas.getBoundingClientRect().width || w)
+					ctx.translate(
+						this.state.x * screenToCanvasRatio,
+						this.state.y * screenToCanvasRatio,
+					)
 					ctx.scale(actualScale, actualScale)
-					ctx.translate(this.state.x * scaleFactor, this.state.y * scaleFactor)
 					ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2)
 					ctx.restore()
-
 					ctx.filter = 'none'
-
 					if (red !== 1 || green !== 1 || blue !== 1) {
 						ctx.save()
 						ctx.globalCompositeOperation = 'multiply'
@@ -903,31 +808,25 @@
 						ctx.fillRect(0, 0, w, h)
 						ctx.restore()
 					}
-
 					this.applyRadialBlur(ctx, w, h)
 					this.applyVignette(ctx, w, h)
 					this.applyNoise(ctx, w, h)
 				},
-
 				render() {
 					const { img } = this.state
-
-					const h = document.getElementById('hue').value
-					const b = document.getElementById('bright').value
-					const c = document.getElementById('contrast').value
-					const s_val = document.getElementById('saturate').value
-					const r = document.getElementById('rotate').value
-					const bg = document.getElementById('bg-color').value
-					const v_int = document.getElementById('vignette').value
-					const v_size = document.getElementById('vignette-size').value
-					const v_con = document.getElementById('vignette-contrast').value
-					const blurVal = document.getElementById('radial-blur').value
-					const noiseVal = document.getElementById('noise').value
-
-					const red = document.getElementById('red').value / 100
-					const green = document.getElementById('green').value / 100
-					const blue = document.getElementById('blue').value / 100
-
+					const h = document.getElementById('hue').value,
+						b = document.getElementById('bright').value,
+						c = document.getElementById('contrast').value,
+						s_val = document.getElementById('saturate').value,
+						r = document.getElementById('rotate').value
+					const v_int = document.getElementById('vignette').value,
+						v_size = document.getElementById('vignette-size').value,
+						v_con = document.getElementById('vignette-contrast').value,
+						blurVal = document.getElementById('radial-blur').value,
+						noiseVal = document.getElementById('noise').value
+					const red = document.getElementById('red').value / 100,
+						green = document.getElementById('green').value / 100,
+						blue = document.getElementById('blue').value / 100
 					document.getElementById('v-hue').innerText = `${h}°`
 					document.getElementById('v-bright').innerText = `${b}%`
 					document.getElementById('v-contrast').innerText = `${c}%`
@@ -947,13 +846,10 @@
 						`${Math.round(green * 100)}%`
 					document.getElementById('v-blue').innerText =
 						`${Math.round(blue * 100)}%`
-
 					if (!img) return
-
 					let tw = img.naturalWidth,
 						th = img.naturalHeight
 					const ratioVal = document.getElementById('ratio').value
-
 					if (ratioVal !== 'original') {
 						const [rw, rh] = ratioVal.split(':').map(Number)
 						const targetRatio = rw / rh
@@ -961,20 +857,15 @@
 							? (tw = th * targetRatio)
 							: (th = tw / targetRatio)
 					}
-
-					// Preview always at quarter resolution
 					this.canvas.width = tw / 4
 					this.canvas.height = th / 4
-
 					const s = Math.min(
 						(this.viewport.clientWidth * 0.8) / tw,
 						(this.viewport.clientHeight * 0.8) / th,
 					)
 					this.container.style.width = `${tw * s}px`
 					this.container.style.height = `${th * s}px`
-
 					this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height)
-
 					if (this.state.comparing) {
 						this.ctx.fillStyle = 'black'
 						this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height)
@@ -1002,9 +893,7 @@
 					}
 				},
 			}
-
 			app.init()
-
 			if ('serviceWorker' in navigator) {
 				window.addEventListener('load', () => {
 					navigator.serviceWorker
