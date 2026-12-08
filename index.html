@@ -216,55 +216,52 @@
 				<section id="p-color" class="panel">
 					<div class="field">
 						<label>Background Color</label>
-						<input type="color" id="bg-color" value="#000000" />
+						<input type="color" id="bg-color" />
 					</div>
 					<div class="field">
-						<label>Brightness <span id="v-bright">100%</span></label>
-						<input type="range" id="bright" min="0" max="200" value="100" />
+						<label>Brightness <span id="v-bright"></span></label>
+						<input type="range" id="bright" min="0" max="200" />
 					</div>
 					<div class="field">
-						<label>Contrast <span id="v-contrast">100%</span></label>
-						<input type="range" id="contrast" min="0" max="200" value="100" />
+						<label>Contrast <span id="v-contrast"></span></label>
+						<input type="range" id="contrast" min="0" max="200" />
 					</div>
 					<div class="field">
-						<label>Saturation <span id="v-saturate">100%</span></label>
-						<input type="range" id="saturate" min="0" max="200" value="100" />
+						<label>Saturation <span id="v-saturate"></span></label>
+						<input type="range" id="saturate" min="0" max="200" />
 					</div>
 					<div class="field">
-						<label>Hue <span id="v-hue">0°</span></label>
-						<input type="range" id="hue" min="-180" max="180" value="0" />
+						<label>Hue <span id="v-hue"></span></label>
+						<input type="range" id="hue" min="-180" max="180" />
 					</div>
 					<div class="field">
-						<label>Red <span id="v-red">100%</span></label>
+						<label>Red <span id="v-red"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="red"
 							min="0"
 							max="100"
-							value="100"
 						/>
 					</div>
 					<div class="field">
-						<label>Green <span id="v-green">100%</span></label>
+						<label>Green <span id="v-green"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="green"
 							min="0"
 							max="100"
-							value="100"
 						/>
 					</div>
 					<div class="field">
-						<label>Blue <span id="v-blue">100%</span></label>
+						<label>Blue <span id="v-blue"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="blue"
 							min="0"
 							max="100"
-							value="100"
 						/>
 					</div>
 					<button id="btn-reset-color" class="full-width">
@@ -283,7 +280,7 @@
 						</select>
 					</div>
 					<div class="field">
-						<label>Zoom <span id="v-zoom">1x</span></label>
+						<label>Zoom <span id="v-zoom"></span></label>
 						<input
 							class="range-right"
 							type="range"
@@ -291,12 +288,11 @@
 							min="1"
 							max="5"
 							step="0.1"
-							value="1"
 						/>
 					</div>
 					<div class="field">
-						<label>Tilt <span id="v-rotate">0°</span></label>
-						<input type="range" id="rotate" min="-45" max="45" value="0" />
+						<label>Tilt <span id="v-rotate"></span></label>
+						<input type="range" id="rotate" min="-45" max="45" />
 					</div>
 					<div class="btn-grid">
 						<button id="btn-flip-h">
@@ -315,47 +311,43 @@
 				</section>
 				<section id="p-filter" class="panel">
 					<div class="field">
-						<label>Vignette Strength <span id="v-vignette">0%</span></label>
+						<label>Vignette Strength <span id="v-vignette"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="vignette"
 							min="0"
 							max="100"
-							value="0"
 						/>
 					</div>
 					<div class="field">
-						<label>Radius <span id="v-vignette-size">50%</span></label>
+						<label>Radius <span id="v-vignette-size"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="vignette-size"
 							min="10"
 							max="150"
-							value="50"
 						/>
 					</div>
 					<div class="field">
-						<label>Penumbra <span id="v-vignette-contrast">0%</span></label>
+						<label>Penumbra <span id="v-vignette-contrast"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="vignette-contrast"
 							min="0"
 							max="99"
-							value="33"
 						/>
 					</div>
 					<div class="field">
-						<label>Blur <span id="v-blur">0px</span></label>
+						<label>Blur <span id="v-blur"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="radial-blur"
 							min="0"
 							max="20"
-							value="0"
 						/>
 					</div>
 					<button id="btn-reset-filters" class="full-width">
@@ -375,14 +367,13 @@
 						</button>
 					</div>
 					<div class="field">
-						<label>JPEG Quality <span id="v-qual">90%</span></label>
+						<label>JPEG Quality <span id="v-qual"></span></label>
 						<input
 							class="range-right"
 							type="range"
 							id="quality"
 							min="75"
 							max="90"
-							value="90"
 						/>
 					</div>
 					<div class="field">
@@ -422,6 +413,26 @@
 				viewport: document.getElementById('viewport'),
 				scrollArea: document.querySelector('.controls-scroll-area'),
 
+				defaults: {
+					'bg-color': '#000000',
+					bright: '100',
+					contrast: '100',
+					saturate: '100',
+					hue: '0',
+					red: '100',
+					green: '100',
+					blue: '100',
+					ratio: 'original',
+					'zoom-slider': '1',
+					rotate: '0',
+					vignette: '0',
+					'vignette-size': '80',
+					'vignette-contrast': '33',
+					'radial-blur': '0',
+					quality: '90',
+					'res-scale': 'original',
+				},
+
 				state: {
 					scale: 1,
 					x: 0,
@@ -438,7 +449,17 @@
 				},
 
 				init() {
+					this.applyDefaults()
 					this.bindEvents()
+					this.render() // Run render once to populate all labels
+				},
+
+				applyDefaults() {
+					Object.entries(this.defaults).forEach(([id, value]) => {
+						const el = document.getElementById(id)
+						if (el) el.value = value
+					})
+					this.state.scale = parseFloat(this.defaults['zoom-slider'])
 				},
 
 				bindEvents() {
@@ -580,41 +601,58 @@
 				},
 
 				resetColor() {
-					;['bright', 'contrast', 'saturate', 'red', 'green', 'blue'].forEach(
-						(id) => (document.getElementById(id).value = 100),
-					)
-					document.getElementById('hue').value = 0
-					document.getElementById('bg-color').value = '#000000'
+					const colorIds = [
+						'bright',
+						'contrast',
+						'saturate',
+						'hue',
+						'red',
+						'green',
+						'blue',
+						'bg-color',
+					]
+					colorIds.forEach((id) => {
+						document.getElementById(id).value = this.defaults[id]
+					})
 					this.render()
 				},
 
 				resetShape() {
-					this.state.scale = 1
+					this.state.scale = parseFloat(this.defaults['zoom-slider'])
 					this.state.x = 0
 					this.state.y = 0
 					this.state.rotation90 = 0
 					this.state.flipH = 1
 					this.state.flipV = 1
-					document.getElementById('rotate').value = 0
-					document.getElementById('zoom-slider').value = 1
-					document.getElementById('ratio').value = 'original'
+
+					const shapeIds = ['rotate', 'zoom-slider', 'ratio']
+					shapeIds.forEach((id) => {
+						document.getElementById(id).value = this.defaults[id]
+					})
 					this.render()
 				},
 
 				resetFilters() {
-					document.getElementById('vignette').value = 0
-					document.getElementById('vignette-size').value = 80
-					document.getElementById('vignette-contrast').value = 33
-					document.getElementById('radial-blur').value = 0
+					const filterIds = [
+						'vignette',
+						'vignette-size',
+						'vignette-contrast',
+						'radial-blur',
+					]
+					filterIds.forEach((id) => {
+						document.getElementById(id).value = this.defaults[id]
+					})
 					this.render()
 				},
 
 				reset() {
-					this.resetColor()
-					this.resetShape()
-					this.resetFilters()
-					document.getElementById('quality').value = 90
-					document.getElementById('res-scale').value = 'original'
+					this.applyDefaults()
+					this.state.scale = parseFloat(this.defaults['zoom-slider'])
+					this.state.x = 0
+					this.state.y = 0
+					this.state.rotation90 = 0
+					this.state.flipH = 1
+					this.state.flipV = 1
 					this.render()
 				},
 
