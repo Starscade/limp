@@ -140,7 +140,7 @@
 			}
 			.tabs {
 				display: grid;
-				grid-template-columns: repeat(4, 1fr);
+				grid-template-columns: repeat(5, 1fr);
 				gap: 0.5rem;
 			}
 			.tabs-area {
@@ -358,6 +358,47 @@
 						Filters
 					</button>
 				</section>
+				<section id="p-type" class="panel">
+					<div class="field">
+						<label>Text Content</label>
+						<input type="text" id="type-text" placeholder="Enter text..." />
+					</div>
+					<div class="field">
+						<label>Text Color</label>
+						<input type="color" id="type-color" />
+					</div>
+					<div class="field">
+						<label>Font Size <span id="v-type-size"></span></label>
+						<input type="range" id="type-size" min="10" max="300" />
+					</div>
+					<div class="field">
+						<label>Font Family</label>
+						<select id="type-family">
+							<option value="sans-serif">Sans Serif</option>
+							<option value="serif">Serif</option>
+							<option value="monospace">Monospace</option>
+							<option value="cursive">Cursive</option>
+							<option value="fantasy">Fantasy</option>
+						</select>
+					</div>
+					<div class="field">
+						<label>Font Style</label>
+						<select id="type-style">
+							<option value="normal">Normal</option>
+							<option value="italic">Italic</option>
+							<option value="bold">Bold</option>
+							<option value="bold italic">Bold Italic</option>
+						</select>
+					</div>
+					<div class="field">
+						<label>Position Y <span id="v-type-y"></span></label>
+						<input type="range" id="type-y" min="-100" max="100" />
+					</div>
+					<button id="btn-reset-type" class="full-width">
+						<span class="material-symbols-rounded">restart_alt</span> Reset
+						Typography
+					</button>
+				</section>
 				<section id="p-file" class="panel active">
 					<div class="btn-grid">
 						<label for="file-input" class="file-label btn-cta">
@@ -407,6 +448,7 @@
 					<div class="tab" data-target="color">Color</div>
 					<div class="tab" data-target="filter">Filter</div>
 					<div class="tab" data-target="shape">Shape</div>
+					<div class="tab" data-target="type">Type</div>
 					<div class="tab active" data-target="file">File</div>
 				</nav>
 			</div>
@@ -443,6 +485,12 @@
 					noise: 0,
 					quality: 90,
 					'res-scale': 'original',
+					'type-text': '',
+					'type-color': '#ffffff',
+					'type-size': 60,
+					'type-family': 'sans-serif',
+					'type-style': 'normal',
+					'type-y': 0,
 				},
 				state: {
 					scale: 1,
@@ -535,6 +583,8 @@
 						this.resetShape()
 					document.getElementById('btn-reset-filters').onclick = () =>
 						this.resetFilters()
+					document.getElementById('btn-reset-type').onclick = () =>
+						this.resetType()
 					document.getElementById('btn-rotate-90').onclick = () => {
 						this.state.rotation90 = (this.state.rotation90 + 90) % 360
 						this.render()
@@ -649,6 +699,20 @@
 						'noise',
 					]
 					filterIds.forEach((id) => {
+						document.getElementById(id).value = this.defaults[id]
+					})
+					this.render()
+				},
+				resetType() {
+					const typeIds = [
+						'type-text',
+						'type-color',
+						'type-size',
+						'type-family',
+						'type-style',
+						'type-y',
+					]
+					typeIds.forEach((id) => {
 						document.getElementById(id).value = this.defaults[id]
 					})
 					this.render()
@@ -826,6 +890,31 @@
 					this.applyRadialBlur(ctx, w, h)
 					this.applyVignette(ctx, w, h)
 					this.applyNoise(ctx, w, h)
+
+					const typeText = document.getElementById('type-text').value
+					if (typeText) {
+						const tColor = document.getElementById('type-color').value
+						const tSize = parseInt(document.getElementById('type-size').value)
+						const tFamily = document.getElementById('type-family').value
+						const tStyle = document.getElementById('type-style').value
+						const tY = parseInt(document.getElementById('type-y').value)
+
+						ctx.save()
+						ctx.fillStyle = tColor
+						ctx.textAlign = 'center'
+						ctx.textBaseline = 'middle'
+
+						let fontStr = ''
+						if (tStyle === 'bold') fontStr += 'bold '
+						else if (tStyle === 'italic') fontStr += 'italic '
+						else if (tStyle === 'bold italic') fontStr += 'bold italic '
+						fontStr += `${tSize}px ${tFamily}`
+						ctx.font = fontStr
+
+						ctx.translate(w / 2, h / 2 + tY * (h / 100))
+						ctx.fillText(typeText, 0, 0)
+						ctx.restore()
+					}
 				},
 				render() {
 					const { img } = this.state
@@ -842,6 +931,10 @@
 					const red = document.getElementById('red').value / 100,
 						green = document.getElementById('green').value / 100,
 						blue = document.getElementById('blue').value / 100
+
+					const typeS = document.getElementById('type-size').value,
+						typeY = document.getElementById('type-y').value
+
 					document.getElementById('v-hue').innerText = `${h}°`
 					document.getElementById('v-bright').innerText = `${b}%`
 					document.getElementById('v-contrast').innerText = `${c}%`
@@ -861,6 +954,9 @@
 						`${Math.round(green * 100)}%`
 					document.getElementById('v-blue').innerText =
 						`${Math.round(blue * 100)}%`
+					document.getElementById('v-type-size').innerText = `${typeS}px`
+					document.getElementById('v-type-y').innerText = `${typeY}%`
+
 					if (!img) return
 					let tw = img.naturalWidth,
 						th = img.naturalHeight
