@@ -1016,7 +1016,7 @@
 						const lines = typeText.split('\n')
 						const lineHeight = tSize * currentScale * tLH
 
-						ctx.translate(w / 2, h / 2 + tY * (h / 100))
+						ctx.translate(w / 2, h / 2 - tY * (h / 100))
 
 						let xOffset = 0
 						if (tAlign === 'left') xOffset = -w / 2 + 20 * currentScale
