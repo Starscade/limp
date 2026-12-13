@@ -43,6 +43,7 @@
 			button,
 			input,
 			select,
+			textarea,
 			.btn-cta,
 			.tab {
 				cursor: pointer;
@@ -97,13 +98,19 @@
 				justify-content: space-between;
 				opacity: 0.8;
 			}
-			select {
+			select,
+			textarea {
 				width: 100%;
 				padding: 0.6rem;
 				background: var(--border);
 				color: var(--fg);
 				border: 1px solid var(--border);
 				border-radius: var(--radius);
+				font-family: inherit;
+			}
+			textarea {
+				resize: vertical;
+				min-height: 60px;
 			}
 			.btn-cta,
 			.tab.active {
@@ -378,7 +385,7 @@
 				<section id="p-type" class="panel">
 					<div class="field">
 						<label>Text Content</label>
-						<input type="text" id="type-text" placeholder="Enter text..." />
+						<textarea id="type-text" placeholder="Enter text..."></textarea>
 					</div>
 					<div class="field">
 						<label>Text Color</label>
@@ -405,6 +412,14 @@
 							<option value="italic">Italic</option>
 							<option value="bold">Bold</option>
 							<option value="bold italic">Bold Italic</option>
+						</select>
+					</div>
+					<div class="field">
+						<label>Alignment</label>
+						<select id="type-align">
+							<option value="center">Center</option>
+							<option value="left">Left</option>
+							<option value="right">Right</option>
 						</select>
 					</div>
 					<div class="field">
@@ -464,8 +479,8 @@
 				<nav class="tabs">
 					<div class="tab" data-target="color">Color</div>
 					<div class="tab" data-target="filter">Filter</div>
-					<div class="tab" data-target="shape">Shape</div>
 					<div class="tab" data-target="type">Type</div>
+					<div class="tab" data-target="shape">Shape</div>
 					<div class="tab active" data-target="file">File</div>
 				</nav>
 			</div>
@@ -507,6 +522,7 @@
 					'type-size': 60,
 					'type-family': 'sans-serif',
 					'type-style': 'normal',
+					'type-align': 'center',
 					'type-y': 0,
 				},
 				state: {
@@ -587,7 +603,7 @@
 						}
 						reader.readAsDataURL(file)
 					}
-					document.querySelectorAll('input, select').forEach((el) => {
+					document.querySelectorAll('input, select, textarea').forEach((el) => {
 						el.oninput = () => {
 							if (el.id === 'zoom-slider')
 								this.state.scale = parseFloat(el.value)
@@ -727,6 +743,7 @@
 						'type-size',
 						'type-family',
 						'type-style',
+						'type-align',
 						'type-y',
 					]
 					typeIds.forEach((id) => {
@@ -915,10 +932,11 @@
 						const tFamily = document.getElementById('type-family').value
 						const tStyle = document.getElementById('type-style').value
 						const tY = parseInt(document.getElementById('type-y').value)
+						const tAlign = document.getElementById('type-align').value
 
 						ctx.save()
 						ctx.fillStyle = tColor
-						ctx.textAlign = 'center'
+						ctx.textAlign = tAlign
 						ctx.textBaseline = 'middle'
 
 						let fontStr = ''
@@ -928,8 +946,20 @@
 						fontStr += `${tSize}px ${tFamily}`
 						ctx.font = fontStr
 
+						const lines = typeText.split('\n')
+						const lineHeight = tSize * 1.2
+						const totalHeight = lines.length * lineHeight
+
 						ctx.translate(w / 2, h / 2 + tY * (h / 100))
-						ctx.fillText(typeText, 0, 0)
+
+						let xOffset = 0
+						if (tAlign === 'left') xOffset = -w / 2 + 20
+						if (tAlign === 'right') xOffset = w / 2 - 20
+
+						lines.forEach((line, i) => {
+							const lineY = (i - (lines.length - 1) / 2) * lineHeight
+							ctx.fillText(line, xOffset, lineY)
+						})
 						ctx.restore()
 					}
 				},
