@@ -393,7 +393,7 @@
 					</div>
 					<div class="field">
 						<label>Font Size <span id="v-type-size"></span></label>
-						<input type="range" id="type-size" min="10" max="300" />
+						<input type="range" id="type-size" min="10" max="512" />
 					</div>
 					<div class="field">
 						<label>Line Height <span id="v-type-lh"></span></label>
@@ -401,11 +401,11 @@
 					</div>
 					<div class="field">
 						<label>Shadow Offset <span id="v-type-sh-off"></span></label>
-						<input type="range" id="type-sh-off" min="0" max="20" />
+						<input type="range" id="type-sh-off" min="0" max="100" />
 					</div>
 					<div class="field">
 						<label>Shadow Blur <span id="v-type-sh-blur"></span></label>
-						<input type="range" id="type-sh-blur" min="0" max="20" />
+						<input type="range" id="type-sh-blur" min="0" max="100" />
 					</div>
 					<div class="field">
 						<label>Shadow Color</label>
@@ -887,15 +887,31 @@
 						parseFloat(document.getElementById('quality').value) / 100
 					const exportCanvas = document.createElement('canvas')
 					const exportCtx = exportCanvas.getContext('2d')
-					let tw = this.canvas.width * 4,
-						th = this.canvas.height * 4
+
+					// The canvas used for display is 1/4 size (this.canvas.width = tw / 4).
+					// To export at high res, we target the original natural dimensions.
+					let tw = this.state.img.naturalWidth,
+						th = this.state.img.naturalHeight
+
+					const ratioVal = document.getElementById('ratio').value
+					if (ratioVal !== 'original') {
+						const [rw, rh] = ratioVal.split(':').map(Number)
+						const targetRatio = rw / rh
+						tw / th > targetRatio
+							? (tw = th * targetRatio)
+							: (th = tw / targetRatio)
+					}
+
 					let scaleFactor = 1
 					if (resVal === 'half') scaleFactor = 0.5
 					else if (resVal === 'quarter') scaleFactor = 0.25
+
 					const finalW = tw * scaleFactor,
 						finalH = th * scaleFactor
+
 					exportCanvas.width = finalW
 					exportCanvas.height = finalH
+
 					this.renderToContext(exportCtx, finalW, finalH, scaleFactor)
 					const link = document.createElement('a')
 					link.download = `${this.state.fileName}_edit.jpg`
@@ -971,28 +987,35 @@
 						ctx.textAlign = tAlign
 						ctx.textBaseline = 'middle'
 
+						// Scale the shadow based on the current context width vs original display canvas width
+						const shadowScale = w / (this.canvas.width || w)
 						if (tShOff !== 0 || tShBlur !== 0) {
 							ctx.shadowColor = tShCol
-							ctx.shadowBlur = tShBlur
-							ctx.shadowOffsetX = tShOff
-							ctx.shadowOffsetY = tShOff
+							ctx.shadowBlur = tShBlur * shadowScale
+							ctx.shadowOffsetX = tShOff * shadowScale
+							ctx.shadowOffsetY = tShOff * shadowScale
 						}
 
 						let fontStr = ''
 						if (tStyle === 'bold') fontStr += 'bold '
 						else if (tStyle === 'italic') fontStr += 'italic '
 						else if (tStyle === 'bold italic') fontStr += 'bold italic '
-						fontStr += `${tSize}px ${tFamily}`
+
+						// CRITICAL FIX: Calculate font size relative to the export resolution.
+						// The UI value is relative to the preview canvas (which is 1/4 natural size).
+						// We must scale the font size by the ratio of current canvas width to preview canvas width.
+						const currentScale = w / (this.canvas.width || w)
+						fontStr += `${tSize * currentScale}px ${tFamily}`
 						ctx.font = fontStr
 
 						const lines = typeText.split('\n')
-						const lineHeight = tSize * tLH
+						const lineHeight = tSize * currentScale * tLH
 
 						ctx.translate(w / 2, h / 2 + tY * (h / 100))
 
 						let xOffset = 0
-						if (tAlign === 'left') xOffset = -w / 2 + 20
-						if (tAlign === 'right') xOffset = w / 2 - 20
+						if (tAlign === 'left') xOffset = -w / 2 + 20 * currentScale
+						if (tAlign === 'right') xOffset = w / 2 - 20 * currentScale
 
 						lines.forEach((line, i) => {
 							const lineY = (i - (lines.length - 1) / 2) * lineHeight
