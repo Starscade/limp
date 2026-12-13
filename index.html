@@ -109,8 +109,8 @@
 				font-family: inherit;
 			}
 			textarea {
-				resize: vertical;
-				min-height: 60px;
+				resize: none;
+				height: 72px;
 			}
 			.btn-cta,
 			.tab.active {
@@ -396,6 +396,22 @@
 						<input type="range" id="type-size" min="10" max="300" />
 					</div>
 					<div class="field">
+						<label>Line Height <span id="v-type-lh"></span></label>
+						<input type="range" id="type-lh" min="0.5" max="3" step="0.1" />
+					</div>
+					<div class="field">
+						<label>Shadow Offset <span id="v-type-sh-off"></span></label>
+						<input type="range" id="type-sh-off" min="0" max="20" />
+					</div>
+					<div class="field">
+						<label>Shadow Blur <span id="v-type-sh-blur"></span></label>
+						<input type="range" id="type-sh-blur" min="0" max="20" />
+					</div>
+					<div class="field">
+						<label>Shadow Color</label>
+						<input type="color" id="type-sh-color" />
+					</div>
+					<div class="field">
 						<label>Font Family</label>
 						<select id="type-family">
 							<option value="sans-serif">Sans Serif</option>
@@ -520,6 +536,10 @@
 					'type-text': '',
 					'type-color': '#ffffff',
 					'type-size': 60,
+					'type-lh': 1.2,
+					'type-sh-off': 0,
+					'type-sh-blur': 0,
+					'type-sh-color': '#000000',
 					'type-family': 'sans-serif',
 					'type-style': 'normal',
 					'type-align': 'center',
@@ -741,6 +761,10 @@
 						'type-text',
 						'type-color',
 						'type-size',
+						'type-lh',
+						'type-sh-off',
+						'type-sh-blur',
+						'type-sh-color',
 						'type-family',
 						'type-style',
 						'type-align',
@@ -929,15 +953,30 @@
 					if (typeText) {
 						const tColor = document.getElementById('type-color').value
 						const tSize = parseInt(document.getElementById('type-size').value)
+						const tLH = parseFloat(document.getElementById('type-lh').value)
 						const tFamily = document.getElementById('type-family').value
 						const tStyle = document.getElementById('type-style').value
 						const tY = parseInt(document.getElementById('type-y').value)
 						const tAlign = document.getElementById('type-align').value
+						const tShOff = parseInt(
+							document.getElementById('type-sh-off').value,
+						)
+						const tShBlur = parseInt(
+							document.getElementById('type-sh-blur').value,
+						)
+						const tShCol = document.getElementById('type-sh-color').value
 
 						ctx.save()
 						ctx.fillStyle = tColor
 						ctx.textAlign = tAlign
 						ctx.textBaseline = 'middle'
+
+						if (tShOff !== 0 || tShBlur !== 0) {
+							ctx.shadowColor = tShCol
+							ctx.shadowBlur = tShBlur
+							ctx.shadowOffsetX = tShOff
+							ctx.shadowOffsetY = tShOff
+						}
 
 						let fontStr = ''
 						if (tStyle === 'bold') fontStr += 'bold '
@@ -947,8 +986,7 @@
 						ctx.font = fontStr
 
 						const lines = typeText.split('\n')
-						const lineHeight = tSize * 1.2
-						const totalHeight = lines.length * lineHeight
+						const lineHeight = tSize * tLH
 
 						ctx.translate(w / 2, h / 2 + tY * (h / 100))
 
@@ -980,7 +1018,10 @@
 						blue = document.getElementById('blue').value / 100
 
 					const typeS = document.getElementById('type-size').value,
-						typeY = document.getElementById('type-y').value
+						typeY = document.getElementById('type-y').value,
+						typeLH = document.getElementById('type-lh').value,
+						typeShOff = document.getElementById('type-sh-off').value,
+						typeShBlur = document.getElementById('type-sh-blur').value
 
 					document.getElementById('v-hue').innerText = `${h}°`
 					document.getElementById('v-bright').innerText = `${b}%`
@@ -1003,6 +1044,10 @@
 						`${Math.round(blue * 100)}%`
 					document.getElementById('v-type-size').innerText = `${typeS}px`
 					document.getElementById('v-type-y').innerText = `${typeY}%`
+					document.getElementById('v-type-lh').innerText = `${typeLH}`
+					document.getElementById('v-type-sh-off').innerText = `${typeShOff}px`
+					document.getElementById('v-type-sh-blur').innerText =
+						`${typeShBlur}px`
 
 					if (!img) return
 					let tw = img.naturalWidth,
